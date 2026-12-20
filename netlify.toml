@@ -1,0 +1,22 @@
+# Plain static site: no build step, serve the repository root.
+[build]
+  publish = "."
+
+# Keep database scripts and setup notes out of the public site.
+[[redirects]]
+  from = "/supabase/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/SETUP.md"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404"
+  status = 404
+  force = true
