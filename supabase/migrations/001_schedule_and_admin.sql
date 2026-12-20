@@ -85,7 +85,7 @@ alter table public.bookings add column if not exists slot_start   time;
 -- Reads the start time out of labels like '4:00 PM' or '10:00 AM – 12:00 PM'.
 create or replace function public.parse_slot_start(label text)
 returns time
-language plpgsql immutable
+language plpgsql immutable set search_path = public, pg_catalog
 as $$
 declare m text;
 begin
@@ -107,7 +107,7 @@ update public.bookings
 -- (e.g. by the old website, until it is replaced).
 create or replace function public.bookings_fill_slot_start()
 returns trigger
-language plpgsql
+language plpgsql set search_path = public, pg_catalog
 as $$
 begin
   if new.slot_start is null then
