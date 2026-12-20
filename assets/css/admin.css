@@ -16,6 +16,11 @@
   --bad-bg: #f6e1df;
   --shadow: 0 6px 20px rgba(60, 40, 30, .08);
 }
+@font-face {
+  font-family: 'TAN Pearl';
+  src: url('../fonts/tan-pearl.woff2') format('woff2');
+  font-display: swap;
+}
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 'Questrial', system-ui, sans-serif; }
 [hidden] { display: none !important; }
@@ -49,7 +54,16 @@ input:focus, button:focus-visible { outline: 2px solid var(--tan); outline-offse
 .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .login-card { width: 100%; max-width: 380px; background: var(--panel); border-radius: 22px; padding: 30px 26px; box-shadow: var(--shadow); }
 .login-card .btn { width: 100%; margin-top: 6px; }
-.brand { font: 400 54px/1 'Pinyon Script', cursive; margin: 0; color: #4f4540; text-align: center; }
+.pearl { font-family: 'TAN Pearl', serif; text-transform: uppercase; font-weight: 400; letter-spacing: .01em; }
+/* Same look as the booking page hero: white logo + tagline on the hero photo. */
+.login-hero {
+  margin: -30px -26px 18px; padding: 34px 18px 24px; border-radius: 22px 22px 0 0;
+  background: linear-gradient(rgba(40, 28, 22, .38), rgba(40, 28, 22, .38)), url('../img/hero.webp') center / cover;
+  text-align: center;
+}
+.brand { margin: 0; font-weight: 400; line-height: 1; }
+.brand .pearl { display: block; font-size: clamp(22px, 7.6vw, 32px); white-space: nowrap; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.brand-tagline { display: block; width: 70%; max-width: 240px; height: auto; margin: 10px auto 0; }
 .login-card > .muted { text-align: center; margin: 4px 0 20px; }
 
 /* ---------- top bar ---------- */
@@ -58,8 +72,8 @@ input:focus, button:focus-visible { outline: 2px solid var(--tan); outline-offse
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line);
 }
-.brand-sm { font: 400 30px/1 'Pinyon Script', cursive; color: #4f4540; }
-.brand-sm span { font: 600 12px 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-left: 4px; }
+.brand-sm { font-size: 22px; line-height: 1; color: #4f4540; white-space: nowrap; }
+.brand-sm .brand-tag { font: 600 12px 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-left: 4px; }
 .tabs { display: flex; gap: 4px; flex: 1; justify-content: center; }
 .tab { border: 0; background: none; padding: 9px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); }
 .tab.active { background: var(--brown); color: #fff; }
@@ -164,3 +178,11 @@ input:focus, button:focus-visible { outline: 2px solid var(--tan); outline-offse
   .cal-day { font-size: 14px; border-radius: 9px; }
   .cal-day small { font-size: 9px; }
 }
+
+/* ---------- account + change password ---------- */
+.account { display: flex; gap: 6px; align-items: center; }
+.dialog { border: 0; padding: 0; background: transparent; width: calc(100% - 32px); max-width: 400px; }
+.dialog::backdrop { background: rgba(38, 33, 30, .45); }
+.dialog-card { background: var(--panel); border-radius: 22px; padding: 26px 24px; box-shadow: var(--shadow); }
+.dialog-card h2 { margin: 0 0 16px; font: 600 20px/1.2 'League Spartan', sans-serif; }
+.dialog-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }

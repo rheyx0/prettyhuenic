@@ -15,7 +15,12 @@
 <!-- ============ LOGIN ============ -->
 <section id="loginView" class="login" hidden>
   <form id="loginForm" class="login-card">
-    <h1 class="brand">Pretty Huenic</h1>
+    <div class="login-hero">
+      <h1 class="brand">
+        <span class="pearl">Pretty Huenic</span>
+        <img class="brand-tagline" src="assets/img/title-tagline.webp" width="372" height="66" alt="nailed in every hue">
+      </h1>
+    </div>
     <p class="muted">Admin login</p>
     <label class="field">Email
       <input type="email" id="loginEmail" autocomplete="username" required>
@@ -32,13 +37,16 @@
 <!-- ============ APP ============ -->
 <div id="appView" hidden>
   <header class="topbar">
-    <div class="brand-sm">Pretty Huenic <span>Admin</span></div>
+    <div class="brand-sm"><span class="pearl">Pretty Huenic</span> <span class="brand-tag">Admin</span></div>
     <nav class="tabs" role="tablist">
       <button type="button" class="tab active" data-tab="bookings">Bookings <span class="badge" id="pendingBadge" hidden></span></button>
       <button type="button" class="tab" data-tab="schedule">Schedule</button>
       <button type="button" class="tab" data-tab="weekly">Weekly hours</button>
     </nav>
-    <button type="button" class="link-btn" id="logoutBtn">Log out</button>
+    <div class="account">
+      <button type="button" class="link-btn" id="pwBtn">Change password</button>
+      <button type="button" class="link-btn" id="logoutBtn">Log out</button>
+    </div>
   </header>
 
   <main class="container">
@@ -91,6 +99,28 @@
     </section>
   </main>
 </div>
+
+<!-- ============ CHANGE PASSWORD ============ -->
+<dialog id="pwDialog" class="dialog" aria-labelledby="pwTitle">
+  <form id="pwForm" class="dialog-card">
+    <h2 id="pwTitle">Change password</h2>
+    <label class="field">Current password
+      <input type="password" id="pwCurrent" autocomplete="current-password" required>
+    </label>
+    <label class="field">New password
+      <input type="password" id="pwNew" autocomplete="new-password" minlength="8" required>
+    </label>
+    <label class="field">Type the new password again
+      <input type="password" id="pwConfirm" autocomplete="new-password" minlength="8" required>
+    </label>
+    <p class="muted small">At least 8 characters.</p>
+    <p class="error" id="pwError" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" id="pwCancel">Cancel</button>
+      <button type="submit" class="btn" id="pwSave">Save new password</button>
+    </div>
+  </form>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 

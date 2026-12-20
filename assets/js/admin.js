@@ -73,6 +73,48 @@
     if (focusId) loadFocus();
   }
 
+  // ---------- change password ----------
+  const pwDialog = $('pwDialog');
+  $('pwBtn').addEventListener('click', () => {
+    $('pwForm').reset();
+    $('pwError').textContent = '';
+    pwDialog.showModal();
+    $('pwCurrent').focus();
+  });
+  $('pwCancel').addEventListener('click', () => pwDialog.close());
+
+  $('pwForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const current = $('pwCurrent').value;
+    const next = $('pwNew').value;
+    const err = (m) => { $('pwError').textContent = m; };
+    err('');
+    if (next.length < 8) return err('The new password needs at least 8 characters.');
+    if (next !== $('pwConfirm').value) return err('The two new passwords don\'t match.');
+    if (next === current) return err('The new password is the same as the current one.');
+
+    $('pwSave').disabled = true;
+    try {
+      const { data: u } = await db.auth.getUser();
+      const email = u && u.user && u.user.email;
+      if (!email) { pwDialog.close(); return showLogin('Please log in again.'); }
+
+      // Check the current password before changing it.
+      const check = await db.auth.signInWithPassword({ email, password: current });
+      if (check.error) return err(/invalid/i.test(check.error.message) ? 'Your current password is wrong.' : PH.errorText(check.error));
+
+      const { error } = await db.auth.updateUser({ password: next });
+      if (error) {
+        if (/weak|short|characters/i.test(error.message)) return err('That password is too weak. Try a longer one.');
+        return err(PH.errorText(error));
+      }
+      pwDialog.close();
+      toast('Password changed. Use the new one next time you log in.');
+    } finally {
+      $('pwSave').disabled = false;
+    }
+  });
+
   $('logoutBtn').addEventListener('click', async () => {
     await db.auth.signOut();
     showLogin('You are logged out.');
