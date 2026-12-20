@@ -17,7 +17,7 @@ This branch (`redesign-admin`) contains:
    select id from auth.users where email = 'HER_EMAIL_HERE';
    ```
 4. **Disable sign-ups**: Authentication → Sign In / Providers → turn off "Allow new users to sign up". Only accounts you create can then log in.
-5. **Deploy** this branch to Netlify (merge to `main` or deploy the branch).
+5. **Deploy**: the site is hosted on Vercel (prettyhuenic.vercel.app) and deploys automatically on every push to `main`.
 6. **Test one booking end to end**, then approve it from `/admin.html`.
 7. **Run `002_lockdown.sql`.** After this, booking data can only be read through the admin login.
 

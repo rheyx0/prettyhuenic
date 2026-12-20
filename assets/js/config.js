@@ -11,7 +11,7 @@ window.PH_CONFIG = {
     templateId: 'template_y4w599c',
   },
 
-  siteUrl: 'https://prettyhuenic.netlify.app',
+  siteUrl: 'https://prettyhuenic.vercel.app',
 
   // Main services: the customer picks ONE (or Removal on its own).
   services: [
