@@ -44,8 +44,13 @@
       <button type="button" class="tab" data-tab="weekly">Weekly hours</button>
     </nav>
     <div class="account">
-      <button type="button" class="link-btn" id="pwBtn">Change password</button>
-      <button type="button" class="link-btn" id="logoutBtn">Log out</button>
+      <button type="button" class="account-toggle" id="accountBtn" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" aria-controls="accountMenu">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.8 19.5c1.3-3.3 4-4.9 7.2-4.9s5.9 1.6 7.2 4.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <div class="account-menu" id="accountMenu">
+        <button type="button" class="link-btn" id="pwBtn">Change password</button>
+        <button type="button" class="link-btn" id="logoutBtn">Log out</button>
+      </div>
     </div>
   </header>
 

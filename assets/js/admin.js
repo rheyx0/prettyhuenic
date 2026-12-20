@@ -73,6 +73,17 @@
     if (focusId) loadFocus();
   }
 
+  // ---------- account menu (phone) ----------
+  const account = document.querySelector('.account');
+  function setMenu(open) {
+    account.classList.toggle('open', open);
+    $('accountBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  $('accountBtn').addEventListener('click', (e) => { e.stopPropagation(); setMenu(!account.classList.contains('open')); });
+  $('accountMenu').addEventListener('click', () => setMenu(false));
+  document.addEventListener('click', (e) => { if (!account.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
   // ---------- change password ----------
   const pwDialog = $('pwDialog');
   $('pwBtn').addEventListener('click', () => {

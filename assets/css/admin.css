@@ -167,9 +167,14 @@ input:focus, button:focus-visible { outline: 2px solid var(--tan); outline-offse
 .toast.bad { background: var(--bad); }
 
 @media (max-width: 760px) {
-  .topbar { padding: 8px 12px; gap: 8px; }
-  .tabs { order: 3; width: 100%; justify-content: space-between; }
-  .tab { padding: 8px 10px; font-size: 14px; }
+  /* Phone: logo + account button on row 1, tabs as one even switch on row 2. */
+  .topbar { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 10px 12px; }
+  .brand-sm { font-size: 20px; }
+  .tabs {
+    grid-column: 1 / -1; order: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+    padding: 3px; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .tab { padding: 8px 4px; font-size: 14px; white-space: nowrap; }
   .container { padding: 16px 12px 60px; }
   .booking { grid-template-columns: 1fr; }
   .b-side { align-items: center; flex-direction: row; justify-content: space-between; }
@@ -180,9 +185,28 @@ input:focus, button:focus-visible { outline: 2px solid var(--tan); outline-offse
 }
 
 /* ---------- account + change password ---------- */
-.account { display: flex; gap: 6px; align-items: center; }
+.account { position: relative; display: flex; gap: 6px; align-items: center; }
+.account-menu { display: flex; gap: 6px; align-items: center; }
+.account-toggle {
+  display: none; align-items: center; justify-content: center; width: 38px; height: 38px;
+  border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--brown); cursor: pointer; padding: 0;
+}
+.account.open .account-toggle { background: var(--brown); color: #fff; border-color: var(--brown); }
 .dialog { border: 0; padding: 0; background: transparent; width: calc(100% - 32px); max-width: 400px; }
 .dialog::backdrop { background: rgba(38, 33, 30, .45); }
 .dialog-card { background: var(--panel); border-radius: 22px; padding: 26px 24px; box-shadow: var(--shadow); }
 .dialog-card h2 { margin: 0 0 16px; font: 600 20px/1.2 'League Spartan', sans-serif; }
 .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
+
+/* Phone: account links fold into a menu (after the base rules above). */
+@media (max-width: 760px) {
+  .account-toggle { display: inline-flex; }
+  .account-menu {
+    display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 190px;
+    flex-direction: column; align-items: stretch; gap: 0; padding: 6px;
+    background: var(--panel); border-radius: 14px; box-shadow: 0 10px 28px rgba(60, 40, 30, .18); border: 1px solid var(--line);
+  }
+  .account.open .account-menu { display: flex; }
+  .account-menu .link-btn { text-align: left; text-decoration: none; padding: 11px 12px; border-radius: 10px; color: var(--ink); }
+  .account-menu .link-btn:hover { background: var(--bg); }
+}
