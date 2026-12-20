@@ -31,6 +31,8 @@ This branch (`redesign-admin`) contains:
 
   The client should review these. Days she changes in the *Schedule* tab override the weekly hours for that date only.
 - **Squeeze-in** slots require a ₱500 down payment; regular slots require ₱300.
+- **Prices** follow the Canva design: Classic ₱399, Advance ₱499, Intricate ₱599, Full/Max ₱699.
 - **Slot blocking.** A slot is blocked as soon as a booking is *pending*. Rejecting or cancelling the booking frees it again.
 - **Email.** The EmailJS template keeps working. Old Approve/Reject links in emails redirect to the admin page, which asks the client to log in. Optionally, change the template's links to `{{admin_url}}` and its subject to something like "New booking".
-- **Fonts.** The Canva design uses commercial fonts (The Seasons, Citadel Script). The site substitutes Cormorant Garamond and Pinyon Script from Google Fonts. TAN Pearl is self-hosted from the old site.
+- **Fonts.** The headings ("What is Russian Manicure?", "Services", "Before you Book", "Welcome!", etc.) are images rendered straight from the Canva design. They use the exact Canva fonts, which are paid fonts that can't be hosted as web fonts. To change a heading's wording, re-export it from Canva. Body text uses Glacial Indifference (a free font, also from the design). "Pretty Huenic" uses TAN Pearl, which is self-hosted.
+- **Notifications.** Only the client gets an email for a new booking; customers don't get one.
