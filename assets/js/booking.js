@@ -29,7 +29,18 @@
     const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
     if (saved && typeof saved === 'object') state = Object.assign(fresh(), saved);
   } catch (e) { /* storage unavailable */ }
-  const save = () => { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } };
+  // Preview mode (?preview in the URL): sample details so every step can be
+  // viewed directly. Nothing is saved and bookings can't be submitted.
+  const PREVIEW = new URLSearchParams(location.search).has('preview');
+  const sampleDone = () => ({ firstName: 'Sample', when: `${dateText(state.date)}, ${PH.slotLabel(state.slot.start, state.slot.end)}` });
+  if (PREVIEW) {
+    state = Object.assign(fresh(), {
+      service: C.services[0].id, design: C.designTiers[0].id, designDecided: true, agreed: true,
+      firstName: 'Sample', lastName: 'Customer', instagram: '@sample', email: 'sample@example.com',
+      date: PH.ymd(new Date(Date.now() + 7 * 864e5)), slot: { start: '13:00', end: '15:00', squeeze: false },
+    });
+  }
+  const save = () => { if (PREVIEW) return; try { sessionStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } };
 
   let receiptFile = null;
 
@@ -86,6 +97,7 @@
   function render() {
     let step = currentStep();
     // A finished booking: leaving the thank-you page starts over.
+    if (PREVIEW) state.done = step === 'done' ? sampleDone() : null;
     if (state.done && step !== 'done') { state = fresh(); save(); }
     if (step === 'done' && !state.done) step = 'home';
     const limit = furthestAllowed();
@@ -434,6 +446,7 @@
   $('removeFileBtn').addEventListener('click', () => { receiptFile = null; showReceipt(); });
 
   $('submitBtn').addEventListener('click', async () => {
+    if (PREVIEW) { $('confirmError').textContent = 'Preview only: nothing was submitted.'; return; }
     if (!receiptFile || !detailsValid()) return;
     const btn = $('submitBtn');
     const err = $('confirmError');
@@ -522,6 +535,13 @@
   function renderDone() {
     const d = state.done || {};
     $('doneText').innerHTML = `Thank you${d.firstName ? ', <strong>' + PH.escape(d.firstName) + '</strong>' : ''}! Your booking request for <strong>${PH.escape(d.when || '')}</strong> has been submitted.`;
+  }
+
+  if (PREVIEW) {
+    const bar = document.createElement('div');
+    bar.className = 'preview-bar';
+    bar.textContent = 'Preview with sample details. Bookings can\'t be submitted here.';
+    document.body.prepend(bar);
   }
 
   render();
