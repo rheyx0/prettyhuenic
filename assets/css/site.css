@@ -37,7 +37,8 @@ p { margin: 0 0 14px; }
 .narrow { max-width: 760px; }
 .section { padding: 48px 24px 64px; }
 .textured {
-  background: var(--bg) url('../img/linen.webp') center / 900px auto repeat;
+  /* Light, seamless linen matched to the Canva background. */
+  background: #e1dcd5 url('../img/linen-soft.webp') 0 0 / 853px auto repeat;
 }
 .tan { color: var(--tan); }
 
@@ -247,6 +248,9 @@ p { margin: 0 0 14px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 18px; }
 .field .optional { color: var(--muted); font-size: 14px; }
+.field-label { display: block; }
+/* As in Canva: Instagram and Email sit under First Name, one per row. */
+.field-left { grid-column: 1; }
 .field input {
   width: 100%; padding: 13px 18px;
   border: 1px solid rgba(85,63,51,.12); border-radius: 999px;
@@ -276,20 +280,22 @@ p { margin: 0 0 14px; }
 }
 .cal-day:disabled { color: #c9c3bd; cursor: default; }
 .cal-day:not(:disabled):hover { background: rgba(85,63,51,.1); }
-.cal-day.selected { background: var(--brown); color: #fff; }
+.cal-day.selected, .cal-day.selected:hover { background: var(--brown); color: #fff; }
 .cal-day.today:not(.selected) { box-shadow: inset 0 0 0 1px #b9b1aa; }
 .cal-status { text-align: center; font-size: 14px; color: var(--muted); min-height: 1.2em; margin: 0 0 6px; }
 .date-label { text-align: center; font: 600 18px var(--bold); margin: 22px 0 10px; }
 .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 26px; max-width: 560px; margin: 0 auto; }
 .slot-btn {
-  padding: 14px 10px; border: 0; border-radius: 999px;
+  /* Every time button is the same size, whatever text it holds. */
+  height: 52px; padding: 0 12px; border: 0; border-radius: 999px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: var(--brown); color: #fff; font: 16px var(--body); cursor: pointer;
   box-shadow: 0 4px 10px rgba(60,40,30,.2); transition: opacity .2s, box-shadow .2s;
 }
-.slot-btn small { display: block; font-size: 12px; opacity: .85; margin-top: 2px; }
+.slot-btn small { display: block; font-size: 11px; line-height: 1.1; opacity: .85; margin-top: 2px; }
 .slots.has-choice .slot-btn:not(.selected):not(:disabled) { opacity: .55; }
 .slot-btn.selected { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--brown); }
-.slot-btn:disabled { background: #a59a92; opacity: .6; cursor: not-allowed; box-shadow: none; text-decoration: line-through; }
+.slot-btn:disabled { background: #a59a92; opacity: .6; cursor: not-allowed; box-shadow: none; }
 .slots-empty { grid-column: 1 / -1; text-align: center; color: var(--muted); }
 
 /* ---------- confirm ---------- */
