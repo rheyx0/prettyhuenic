@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Pretty Huenic Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Pinyon+Script&family=Questrial&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="loginView" class="login" hidden>
+  <form id="loginForm" class="login-card">
+    <h1 class="brand">Pretty Huenic</h1>
+    <p class="muted">Admin login</p>
+    <label class="field">Email
+      <input type="email" id="loginEmail" autocomplete="username" required>
+    </label>
+    <label class="field">Password
+      <input type="password" id="loginPassword" autocomplete="current-password" required>
+    </label>
+    <p class="error" id="loginError" aria-live="polite"></p>
+    <button class="btn" type="submit" id="loginBtn">Log in</button>
+    <p class="muted small" id="loginNote"></p>
+  </form>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="appView" hidden>
+  <header class="topbar">
+    <div class="brand-sm">Pretty Huenic <span>Admin</span></div>
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="bookings">Bookings <span class="badge" id="pendingBadge" hidden></span></button>
+      <button type="button" class="tab" data-tab="schedule">Schedule</button>
+      <button type="button" class="tab" data-tab="weekly">Weekly hours</button>
+    </nav>
+    <button type="button" class="link-btn" id="logoutBtn">Log out</button>
+  </header>
+
+  <main class="container">
+
+    <!-- ---------- BOOKINGS ---------- -->
+    <section id="tab-bookings" class="tab-panel">
+      <div id="focusBooking"></div>
+
+      <div class="toolbar">
+        <div class="chips" id="statusFilter">
+          <button type="button" class="chip active" data-status="pending">Pending</button>
+          <button type="button" class="chip" data-status="confirmed">Confirmed</button>
+          <button type="button" class="chip" data-status="rejected">Rejected</button>
+          <button type="button" class="chip" data-status="all">All</button>
+        </div>
+        <label class="check-label"><input type="checkbox" id="upcomingOnly" checked> Upcoming only</label>
+      </div>
+      <p class="muted" id="bookingsStatus"></p>
+      <div id="bookingList" class="booking-list"></div>
+    </section>
+
+    <!-- ---------- SCHEDULE ---------- -->
+    <section id="tab-schedule" class="tab-panel" hidden>
+      <p class="intro">Tap a date to open, close or change its time slots. Dates you don't touch follow your <a href="#" data-goto="weekly">weekly hours</a>.</p>
+      <div class="schedule-grid">
+        <div class="cal-card">
+          <div class="cal-header">
+            <button type="button" id="schedPrev" aria-label="Previous month">‹</button>
+            <div class="month-label" id="schedMonth"></div>
+            <button type="button" id="schedNext" aria-label="Next month">›</button>
+          </div>
+          <div class="cal-grid" id="schedGrid"></div>
+          <div class="legend">
+            <span><i class="dot open"></i> Open</span>
+            <span><i class="dot full"></i> Fully booked</span>
+            <span><i class="dot custom"></i> Changed by you</span>
+            <span><i class="dot closed"></i> Closed</span>
+          </div>
+        </div>
+        <div class="day-card" id="dayPanel">
+          <p class="muted">Pick a date on the calendar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- WEEKLY HOURS ---------- -->
+    <section id="tab-weekly" class="tab-panel" hidden>
+      <p class="intro">These are your usual hours. They repeat every week on every date you haven't changed in Schedule.</p>
+      <div id="weeklyList" class="weekly-list"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

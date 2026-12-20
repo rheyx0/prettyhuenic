@@ -1,0 +1,507 @@
+// Pretty Huenic — admin page.
+(function () {
+  'use strict';
+
+  const C = window.PH_CONFIG;
+  const $ = (id) => document.getElementById(id);
+  const esc = PH.escape;
+  const db = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, {
+    auth: { persistSession: true, autoRefreshToken: true },
+  });
+
+  const params = new URLSearchParams(location.search);
+  const focusId = params.get('booking');
+  const focusAction = params.get('action');
+
+  const todayYmd = PH.ymd(new Date());
+  const hhmm = (t) => String(t || '').slice(0, 5);
+
+  // ---------- toast ----------
+  let toastTimer;
+  function toast(msg, bad) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (bad ? ' bad' : '');
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, bad ? 6000 : 2600);
+  }
+  const fail = (e) => toast(PH.errorText(e), true);
+
+  // ---------- auth ----------
+  async function start() {
+    const { data } = await db.auth.getSession();
+    if (data.session) await enter();
+    else showLogin();
+  }
+
+  function showLogin(note) {
+    $('appView').hidden = true;
+    $('loginView').hidden = false;
+    $('loginNote').textContent = note || (focusId ? 'Log in to review this booking.' : '');
+  }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('loginError').textContent = '';
+    $('loginBtn').disabled = true;
+    const { error } = await db.auth.signInWithPassword({
+      email: $('loginEmail').value.trim(),
+      password: $('loginPassword').value,
+    });
+    $('loginBtn').disabled = false;
+    if (error) {
+      $('loginError').textContent = /invalid/i.test(error.message) ? 'Wrong email or password.' : PH.errorText(error);
+      return;
+    }
+    $('loginPassword').value = '';
+    await enter();
+  });
+
+  async function enter() {
+    const { data, error } = await db.rpc('is_admin');
+    if (error || data !== true) {
+      await db.auth.signOut();
+      showLogin();
+      $('loginError').textContent = error ? PH.errorText(error) : 'This account is not set up as an admin.';
+      return;
+    }
+    $('loginView').hidden = true;
+    $('appView').hidden = false;
+    showTab('bookings');
+    loadBookings();
+    if (focusId) loadFocus();
+  }
+
+  $('logoutBtn').addEventListener('click', async () => {
+    await db.auth.signOut();
+    showLogin('You are logged out.');
+  });
+
+  // ---------- tabs ----------
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach((p) => { p.hidden = p.id !== 'tab-' + name; });
+    if (name === 'schedule') loadSchedule();
+    if (name === 'weekly') loadWeekly();
+  }
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
+  document.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showTab(a.dataset.goto); }));
+
+  // =====================================================================
+  // BOOKINGS
+  // =====================================================================
+  let statusFilter = 'pending';
+
+  document.querySelectorAll('#statusFilter .chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      statusFilter = chip.dataset.status;
+      document.querySelectorAll('#statusFilter .chip').forEach((c) => c.classList.toggle('active', c === chip));
+      loadBookings();
+    });
+  });
+  $('upcomingOnly').addEventListener('change', loadBookings);
+
+  function whenText(b) {
+    const d = PH.parseYmd(String(b.booking_date).slice(0, 10));
+    return `${PH.DOW[d.getDay()]}, ${PH.MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()} · ${b.booking_time || ''}`;
+  }
+
+  function bookingCard(b, focus) {
+    const el = document.createElement('article');
+    el.className = `booking ${b.status}` + (focus ? ' focus' : '');
+    const ig = (b.instagram || '').replace(/^@/, '');
+    const rows = [
+      ['Service', b.service],
+      b.additional ? ['Add-on', b.additional] : null,
+      ['Design', b.design || 'None'],
+      ['Total', b.total_price != null ? PH.peso(b.total_price) : '—'],
+      ['Down payment', b.down_payment != null ? `${PH.peso(b.down_payment)} via ${b.payment_method || '—'}` : (b.payment_method || '—')],
+      ['Instagram', ig ? `<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>` : '—', true],
+      b.email ? ['Email', `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`, true] : null,
+    ].filter(Boolean);
+
+    el.innerHTML = `
+      <div>
+        <p class="b-when">${esc(whenText(b))}<span class="status ${esc(b.status)}">${esc(b.status)}</span></p>
+        <p class="b-name">${esc(b.first_name)} ${esc(b.last_name)}</p>
+        <dl class="b-meta">${rows.map(([k, v, html]) => `<dt>${k}</dt><dd>${html ? v : esc(v)}</dd>`).join('')}</dl>
+      </div>
+      <div class="b-side">
+        ${b.receipt_url ? `<a href="${esc(b.receipt_url)}" target="_blank" rel="noopener" title="Open receipt"><img class="b-receipt" src="${esc(b.receipt_url)}" alt="Receipt from ${esc(b.first_name)}" loading="lazy"></a>` : '<span class="muted small">No receipt</span>'}
+        <div class="b-actions"></div>
+      </div>`;
+
+    const actions = el.querySelector('.b-actions');
+    const add = (label, cls, status, ask) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn sm ${cls}`;
+      btn.textContent = label;
+      btn.addEventListener('click', () => setStatus(b, status, ask));
+      actions.appendChild(btn);
+    };
+    if (b.status === 'pending') {
+      add('Approve', 'ok', 'confirmed');
+      add('Reject', 'bad', 'rejected', `Reject ${b.first_name}'s booking? The time slot will open up again.`);
+    } else if (b.status === 'confirmed') {
+      add('Cancel booking', 'ghost', 'rejected', `Cancel ${b.first_name}'s confirmed booking? The time slot will open up again.`);
+    } else {
+      add('Move back to pending', 'ghost', 'pending');
+    }
+    return el;
+  }
+
+  async function setStatus(b, status, ask) {
+    if (ask && !window.confirm(ask)) return;
+    if (status === 'confirmed' && b.slot_start) {
+      const { data: clash } = await db.from('bookings')
+        .select('id, first_name, last_name')
+        .eq('booking_date', String(b.booking_date).slice(0, 10))
+        .eq('slot_start', b.slot_start)
+        .eq('status', 'confirmed')
+        .neq('id', b.id);
+      if (clash && clash.length && !window.confirm(`${clash[0].first_name} ${clash[0].last_name} is already confirmed for this time. Approve anyway?`)) return;
+    }
+    const { error } = await db.from('bookings').update({ status }).eq('id', b.id);
+    if (error) return fail(error);
+    toast(status === 'confirmed' ? 'Booking approved.' : status === 'rejected' ? 'Booking rejected. The slot is open again.' : 'Moved back to pending.');
+    if (focusId === b.id) loadFocus();
+    loadBookings();
+  }
+
+  async function loadBookings() {
+    $('bookingsStatus').textContent = 'Loading…';
+    let q = db.from('bookings').select('*');
+    if (statusFilter !== 'all') q = q.eq('status', statusFilter);
+    const upcoming = $('upcomingOnly').checked;
+    if (upcoming) q = q.gte('booking_date', todayYmd);
+    q = q.order('booking_date', { ascending: upcoming }).order('slot_start', { ascending: true }).limit(200);
+    const { data, error } = await q;
+
+    const list = $('bookingList');
+    list.innerHTML = '';
+    if (error) { $('bookingsStatus').textContent = ''; return fail(error); }
+    $('bookingsStatus').textContent = data.length ? '' : 'No bookings here.';
+    data.forEach((b) => list.appendChild(bookingCard(b, b.id === focusId)));
+    refreshPendingBadge();
+  }
+
+  async function refreshPendingBadge() {
+    const { count } = await db.from('bookings').select('id', { count: 'exact', head: true })
+      .eq('status', 'pending').gte('booking_date', todayYmd);
+    const badge = $('pendingBadge');
+    badge.hidden = !count;
+    badge.textContent = count || '';
+  }
+
+  // A booking opened from the email's Approve/Reject link.
+  async function loadFocus() {
+    const box = $('focusBooking');
+    const { data, error } = await db.from('bookings').select('*').eq('id', focusId).maybeSingle();
+    box.innerHTML = '';
+    if (error || !data) {
+      box.innerHTML = '<p class="focus-banner">That booking link didn\'t match any booking.</p>';
+      return;
+    }
+    const banner = document.createElement('p');
+    banner.className = 'focus-banner';
+    if (data.status === 'pending' && focusAction === 'approve') banner.textContent = 'You opened the Approve link. Check the receipt, then tap Approve.';
+    else if (data.status === 'pending' && focusAction === 'reject') banner.textContent = 'You opened the Reject link. Tap Reject to confirm.';
+    else banner.textContent = `This booking is ${data.status}.`;
+    box.appendChild(banner);
+    box.appendChild(bookingCard(data, true));
+  }
+
+  // =====================================================================
+  // SCHEDULE
+  // =====================================================================
+  let weekly = [];        // weekly_slots rows
+  let customDays = new Set();
+  let daySlots = {};      // ymd -> rows
+  let dayBookings = {};   // ymd -> active bookings
+  let schedMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  let selectedDay = null;
+
+  function effectiveSlots(ymd) {
+    if (customDays.has(ymd)) return (daySlots[ymd] || []).slice().sort((a, b) => a.start_time.localeCompare(b.start_time));
+    const dow = PH.parseYmd(ymd).getDay();
+    return weekly.filter((w) => w.weekday === dow).sort((a, b) => a.start_time.localeCompare(b.start_time));
+  }
+  function bookingAt(ymd, start) {
+    return (dayBookings[ymd] || []).find((b) => hhmm(b.slot_start) === hhmm(start)) || null;
+  }
+
+  async function loadWeeklyRows() {
+    const { data, error } = await db.from('weekly_slots').select('*').order('weekday').order('start_time');
+    if (error) throw error;
+    weekly = data;
+  }
+
+  async function loadSchedule() {
+    try {
+      const y = schedMonth.getFullYear();
+      const m = schedMonth.getMonth();
+      const from = PH.ymd(new Date(y, m, 1));
+      const to = PH.ymd(new Date(y, m + 1, 0));
+      const [cd, ds, bk] = await Promise.all([
+        db.from('custom_days').select('day').gte('day', from).lte('day', to),
+        db.from('day_slots').select('*').gte('slot_date', from).lte('slot_date', to),
+        db.from('bookings').select('id, first_name, last_name, booking_date, booking_time, slot_start, status')
+          .gte('booking_date', from).lte('booking_date', to).in('status', ['pending', 'confirmed']),
+        loadWeeklyRows(),
+      ]);
+      for (const r of [cd, ds, bk]) if (r.error) throw r.error;
+      customDays = new Set(cd.data.map((r) => r.day));
+      daySlots = {};
+      ds.data.forEach((r) => { (daySlots[r.slot_date] = daySlots[r.slot_date] || []).push(r); });
+      dayBookings = {};
+      bk.data.forEach((r) => { const k = String(r.booking_date).slice(0, 10); (dayBookings[k] = dayBookings[k] || []).push(r); });
+      drawSchedule();
+      drawDay();
+    } catch (e) { fail(e); }
+  }
+
+  function drawSchedule() {
+    const y = schedMonth.getFullYear();
+    const m = schedMonth.getMonth();
+    $('schedMonth').textContent = `${PH.MONTHS[m]} ${y}`;
+    const grid = $('schedGrid');
+    grid.innerHTML = '';
+    PH.DOW.forEach((d) => { const e = document.createElement('div'); e.className = 'cal-dow'; e.textContent = d; grid.appendChild(e); });
+    for (let i = 0; i < new Date(y, m, 1).getDay(); i++) grid.appendChild(document.createElement('div'));
+    const days = new Date(y, m + 1, 0).getDate();
+    for (let day = 1; day <= days; day++) {
+      const ymd = PH.ymd(new Date(y, m, day));
+      const slots = effectiveSlots(ymd);
+      const booked = slots.filter((s) => bookingAt(ymd, s.start_time)).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const closed = slots.length === 0;
+      const cls = ['cal-day'];
+      if (ymd < todayYmd) cls.push('past');
+      if (closed) cls.push('closed');
+      else if (booked === slots.length) cls.push('full');
+      if (customDays.has(ymd)) cls.push('custom');
+      if (ymd === selectedDay) cls.push('selected');
+      if (ymd === todayYmd) cls.push('today');
+      btn.className = cls.join(' ');
+      btn.innerHTML = `<span class="num">${day}</span><small>${closed ? 'Closed' : `${slots.length - booked}/${slots.length} open`}</small>`;
+      btn.addEventListener('click', () => { selectedDay = ymd; drawSchedule(); drawDay(); });
+      grid.appendChild(btn);
+    }
+  }
+
+  $('schedPrev').addEventListener('click', () => { schedMonth = new Date(schedMonth.getFullYear(), schedMonth.getMonth() - 1, 1); selectedDay = null; loadSchedule(); });
+  $('schedNext').addEventListener('click', () => { schedMonth = new Date(schedMonth.getFullYear(), schedMonth.getMonth() + 1, 1); selectedDay = null; loadSchedule(); });
+
+  function drawDay() {
+    const panel = $('dayPanel');
+    if (!selectedDay) { panel.innerHTML = '<p class="muted">Pick a date on the calendar.</p>'; return; }
+    const ymd = selectedDay;
+    const d = PH.parseYmd(ymd);
+    const past = ymd < todayYmd;
+    const custom = customDays.has(ymd);
+    const slots = effectiveSlots(ymd);
+    const mode = slots.length === 0 ? 'Closed' : custom ? 'Custom hours for this date' : `Using your weekly hours for ${PH.DOW_FULL[d.getDay()]}`;
+
+    panel.innerHTML = `
+      <h2>${PH.DOW_FULL[d.getDay()]}, ${PH.MONTHS[d.getMonth()]} ${d.getDate()}</h2>
+      <p class="day-mode muted">${mode}${past ? ' · this date has passed' : ''}</p>
+      <div id="dayRows"></div>
+      <div id="dayExtra"></div>
+      ${past ? '' : `
+      <form class="inline-form" id="addSlotForm">
+        <input type="time" id="addStart" required aria-label="Start time">
+        <span>to</span>
+        <input type="time" id="addEnd" required aria-label="End time">
+        <label class="check-label small"><input type="checkbox" id="addSqueeze"> Squeeze-in</label>
+        <button class="btn sm" type="submit">Add time slot</button>
+      </form>
+      <div class="day-actions">
+        ${slots.length ? '<button type="button" class="btn sm ghost" id="closeDayBtn">Close this day</button>' : ''}
+        ${custom ? '<button type="button" class="btn sm ghost" id="resetDayBtn">Go back to weekly hours</button>' : ''}
+      </div>`}`;
+
+    const rows = panel.querySelector('#dayRows');
+    if (!slots.length) rows.innerHTML = '<p class="muted">No time slots. Customers can\'t book this date.</p>';
+    slots.forEach((s) => {
+      const b = bookingAt(ymd, s.start_time);
+      const row = document.createElement('div');
+      row.className = 'slot-row';
+      row.innerHTML = `
+        <span class="t">${PH.slotLabel(s.start_time, s.end_time)}</span>
+        ${b ? `<span class="booked">Booked: ${esc(b.first_name)} ${esc(b.last_name)} (${esc(b.status)})</span>` : '<span class="free">Free</span>'}
+        <label><input type="checkbox" ${s.is_squeeze ? 'checked' : ''} ${past ? 'disabled' : ''}> Squeeze-in</label>
+        ${past ? '' : `<button type="button" class="link-btn" ${b ? 'disabled title="Cancel the booking first"' : ''}>Remove</button>`}`;
+      row.querySelector('input').addEventListener('change', (e) => setSqueeze(ymd, s.start_time, e.target.checked));
+      const rm = row.querySelector('.link-btn');
+      if (rm) rm.addEventListener('click', () => removeSlot(ymd, s.start_time));
+      rows.appendChild(row);
+    });
+
+    // Bookings that don't line up with a slot (e.g. made before you changed the hours).
+    const stray = (dayBookings[ymd] || []).filter((b) => !slots.some((s) => hhmm(s.start_time) === hhmm(b.slot_start)));
+    if (stray.length) {
+      panel.querySelector('#dayExtra').innerHTML = `<p class="muted small">Other bookings this day: ${stray.map((b) => `${esc(b.booking_time)} – ${esc(b.first_name)} ${esc(b.last_name)} (${esc(b.status)})`).join('; ')}</p>`;
+    }
+
+    if (past) return;
+    panel.querySelector('#addSlotForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      addSlot(ymd, $('addStart').value, $('addEnd').value, $('addSqueeze').checked);
+    });
+    const closeBtn = panel.querySelector('#closeDayBtn');
+    if (closeBtn) closeBtn.addEventListener('click', () => closeDay(ymd));
+    const resetBtn = panel.querySelector('#resetDayBtn');
+    if (resetBtn) resetBtn.addEventListener('click', () => resetDay(ymd));
+  }
+
+  // Copy the weekly hours onto this date so it can be edited on its own.
+  async function ensureCustom(ymd, copyWeekly = true) {
+    if (customDays.has(ymd)) return;
+    const { error } = await db.from('custom_days').insert({ day: ymd });
+    if (error && error.code !== '23505') throw error;
+    if (copyWeekly) {
+      const dow = PH.parseYmd(ymd).getDay();
+      const rows = weekly.filter((w) => w.weekday === dow).map((w) => ({
+        slot_date: ymd, start_time: w.start_time, end_time: w.end_time, is_squeeze: w.is_squeeze,
+      }));
+      if (rows.length) {
+        const r = await db.from('day_slots').insert(rows);
+        if (r.error) throw r.error;
+      }
+    }
+    customDays.add(ymd);
+  }
+
+  function overlaps(list, start, end, ignoreStart) {
+    return list.some((s) => hhmm(s.start_time) !== hhmm(ignoreStart) && start < hhmm(s.end_time) && end > hhmm(s.start_time));
+  }
+
+  async function addSlot(ymd, start, end, squeeze) {
+    if (!start || !end) return toast('Enter a start and end time.', true);
+    if (end <= start) return toast('The end time must be after the start time.', true);
+    if (overlaps(effectiveSlots(ymd), start, end)) return toast('That time overlaps another slot on this day.', true);
+    try {
+      await ensureCustom(ymd);
+      const { error } = await db.from('day_slots').insert({ slot_date: ymd, start_time: start, end_time: end, is_squeeze: squeeze });
+      if (error) throw error;
+      toast('Time slot added.');
+      loadSchedule();
+    } catch (e) { fail(e); }
+  }
+
+  async function removeSlot(ymd, start) {
+    if (bookingAt(ymd, start)) return toast('This slot has a booking. Cancel the booking first.', true);
+    try {
+      await ensureCustom(ymd);
+      const { error } = await db.from('day_slots').delete().eq('slot_date', ymd).eq('start_time', start);
+      if (error) throw error;
+      toast('Time slot removed.');
+      loadSchedule();
+    } catch (e) { fail(e); }
+  }
+
+  async function setSqueeze(ymd, start, value) {
+    try {
+      await ensureCustom(ymd);
+      const { error } = await db.from('day_slots').update({ is_squeeze: value }).eq('slot_date', ymd).eq('start_time', start);
+      if (error) throw error;
+      toast(value ? 'Marked as squeeze-in (₱500 down payment).' : 'Back to a regular slot.');
+      loadSchedule();
+    } catch (e) { fail(e); }
+  }
+
+  async function closeDay(ymd) {
+    const booked = (dayBookings[ymd] || []).length;
+    const msg = booked
+      ? `This day has ${booked} booking(s). Closing it stops new bookings, but the existing bookings stay. Close it?`
+      : 'Close this day? Customers won\'t be able to book it.';
+    if (!window.confirm(msg)) return;
+    try {
+      await ensureCustom(ymd, false);
+      const { error } = await db.from('day_slots').delete().eq('slot_date', ymd);
+      if (error) throw error;
+      toast('Day closed.');
+      loadSchedule();
+    } catch (e) { fail(e); }
+  }
+
+  async function resetDay(ymd) {
+    if (!window.confirm('Go back to your weekly hours for this date? Your changes to this date will be removed.')) return;
+    const { error } = await db.from('custom_days').delete().eq('day', ymd);
+    if (error) return fail(error);
+    customDays.delete(ymd);
+    toast('This date follows your weekly hours again.');
+    loadSchedule();
+  }
+
+  // =====================================================================
+  // WEEKLY HOURS
+  // =====================================================================
+  async function loadWeekly() {
+    try { await loadWeeklyRows(); drawWeekly(); } catch (e) { fail(e); }
+  }
+
+  function drawWeekly() {
+    const list = $('weeklyList');
+    list.innerHTML = '';
+    [1, 2, 3, 4, 5, 6, 0].forEach((dow) => {
+      const slots = weekly.filter((w) => w.weekday === dow);
+      const card = document.createElement('div');
+      card.className = 'weekday';
+      card.innerHTML = `<h3>${PH.DOW_FULL[dow]}</h3>${slots.length ? '' : '<p class="empty">Closed</p>'}<div class="rows"></div>
+        <form class="inline-form">
+          <input type="time" required aria-label="Start time">
+          <span>to</span>
+          <input type="time" required aria-label="End time">
+          <label class="check-label small"><input type="checkbox"> Squeeze-in</label>
+          <button class="btn sm" type="submit">Add</button>
+        </form>`;
+      const rows = card.querySelector('.rows');
+      slots.forEach((s) => {
+        const row = document.createElement('div');
+        row.className = 'slot-row';
+        row.innerHTML = `<span class="t">${PH.slotLabel(s.start_time, s.end_time)}</span>
+          <label><input type="checkbox" ${s.is_squeeze ? 'checked' : ''}> Squeeze-in</label>
+          <button type="button" class="link-btn">Remove</button>`;
+        row.querySelector('input').addEventListener('change', async (e) => {
+          const { error } = await db.from('weekly_slots').update({ is_squeeze: e.target.checked }).eq('id', s.id);
+          if (error) return fail(error);
+          toast('Saved.');
+          loadWeekly();
+        });
+        row.querySelector('.link-btn').addEventListener('click', async () => {
+          if (!window.confirm(`Remove ${PH.slotLabel(s.start_time, s.end_time)} from every ${PH.DOW_FULL[dow]}? Existing bookings stay.`)) return;
+          const { error } = await db.from('weekly_slots').delete().eq('id', s.id);
+          if (error) return fail(error);
+          toast('Removed.');
+          loadWeekly();
+        });
+        rows.appendChild(row);
+      });
+      const form = card.querySelector('form');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const [startEl, endEl] = form.querySelectorAll('input[type=time]');
+        const sq = form.querySelector('input[type=checkbox]').checked;
+        const start = startEl.value;
+        const end = endEl.value;
+        if (end <= start) return toast('The end time must be after the start time.', true);
+        if (overlaps(slots, start, end)) return toast('That time overlaps another slot on this day.', true);
+        const { error } = await db.from('weekly_slots').insert({ weekday: dow, start_time: start, end_time: end, is_squeeze: sq });
+        if (error) return fail(error);
+        toast(`Added to every ${PH.DOW_FULL[dow]}.`);
+        loadWeekly();
+      });
+      list.appendChild(card);
+    });
+  }
+
+  db.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') showLogin();
+  });
+
+  start();
+})();

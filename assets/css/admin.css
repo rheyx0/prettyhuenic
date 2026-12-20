@@ -1,0 +1,166 @@
+/* ============ Pretty Huenic — admin ============ */
+:root {
+  --bg: #f0ede8;
+  --panel: #faf8f5;
+  --ink: #26211e;
+  --muted: #7a6f67;
+  --line: #e2dbd3;
+  --brown: #553f33;
+  --brown-dark: #3f2e25;
+  --tan: #a0835f;
+  --ok: #2f6b45;
+  --ok-bg: #e3f0e6;
+  --warn: #8a5a12;
+  --warn-bg: #f7ecd8;
+  --bad: #a3261e;
+  --bad-bg: #f6e1df;
+  --shadow: 0 6px 20px rgba(60, 40, 30, .08);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 'Questrial', system-ui, sans-serif; }
+[hidden] { display: none !important; }
+button { font: inherit; }
+a { color: var(--brown); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.error { color: var(--bad); min-height: 1.2em; margin: 4px 0; font-size: 14px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 20px; border: 0; border-radius: 999px;
+  background: var(--brown); color: #fff; cursor: pointer; font-weight: 500;
+}
+.btn:hover { background: var(--brown-dark); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--brown); box-shadow: inset 0 0 0 1.5px var(--brown); }
+.btn.ghost:hover { background: rgba(85,63,51,.08); }
+.btn.ok { background: var(--ok); }
+.btn.bad { background: var(--bad); }
+.btn.sm { padding: 7px 14px; font-size: 14px; }
+.link-btn { background: none; border: 0; color: var(--brown); text-decoration: underline; cursor: pointer; padding: 4px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 15px; margin-bottom: 12px; }
+.field input, .inline-form input, .inline-form select {
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: 16px 'Questrial', sans-serif; color: var(--ink);
+}
+input:focus, button:focus-visible { outline: 2px solid var(--tan); outline-offset: 1px; }
+
+/* ---------- login ---------- */
+.login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.login-card { width: 100%; max-width: 380px; background: var(--panel); border-radius: 22px; padding: 30px 26px; box-shadow: var(--shadow); }
+.login-card .btn { width: 100%; margin-top: 6px; }
+.brand { font: 400 54px/1 'Pinyon Script', cursive; margin: 0; color: #4f4540; text-align: center; }
+.login-card > .muted { text-align: center; margin: 4px 0 20px; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand-sm { font: 400 30px/1 'Pinyon Script', cursive; color: #4f4540; }
+.brand-sm span { font: 600 12px 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-left: 4px; }
+.tabs { display: flex; gap: 4px; flex: 1; justify-content: center; }
+.tab { border: 0; background: none; padding: 9px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+.tab.active { background: var(--brown); color: #fff; }
+.badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 12px; line-height: 20px; text-align: center; margin-left: 4px; }
+
+.container { max-width: 1040px; margin: 0 auto; padding: 22px 20px 60px; }
+.intro { color: var(--muted); margin: 0 0 18px; }
+
+/* ---------- bookings ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--panel); padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--ink); }
+.chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.check-label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.check-label input { accent-color: var(--brown); width: 18px; height: 18px; }
+.booking-list { display: grid; gap: 12px; }
+.booking {
+  display: grid; grid-template-columns: 1fr auto; gap: 14px;
+  background: var(--panel); border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow);
+  border-left: 5px solid var(--line);
+}
+.booking.pending { border-left-color: #d4a24c; }
+.booking.confirmed { border-left-color: var(--ok); }
+.booking.rejected { border-left-color: #bbb; opacity: .8; }
+.booking.focus { box-shadow: 0 0 0 3px var(--tan), var(--shadow); }
+.b-when { font: 600 18px 'League Spartan', sans-serif; margin: 0 0 2px; }
+.b-name { font-size: 17px; margin: 0 0 6px; }
+.b-meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 14px; margin: 0; }
+.b-meta dt { color: var(--muted); }
+.b-meta dd { margin: 0; overflow-wrap: anywhere; }
+.status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-left: 8px; vertical-align: middle; }
+.status.pending { background: var(--warn-bg); color: var(--warn); }
+.status.confirmed { background: var(--ok-bg); color: var(--ok); }
+.status.rejected { background: #eee; color: #666; }
+.b-side { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.b-receipt { width: 110px; height: 110px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+.b-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.focus-banner { background: var(--warn-bg); color: var(--warn); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+
+/* ---------- schedule ---------- */
+.schedule-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.cal-card, .day-card, .weekday { background: var(--panel); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
+.cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-header button { border: 0; background: none; font-size: 28px; cursor: pointer; padding: 2px 12px; color: #444; }
+.month-label { font: 600 20px 'League Spartan', sans-serif; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dow { text-align: center; font-size: 13px; color: var(--muted); padding: 4px 0; }
+.cal-day {
+  position: relative; aspect-ratio: 1; border: 1px solid transparent; border-radius: 12px; background: #fff;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 16px; color: var(--ink); padding: 2px;
+}
+.cal-day small { font-size: 11px; color: var(--muted); line-height: 1; }
+.cal-day.past { opacity: .4; }
+.cal-day.closed { background: #ece8e3; color: #9a918a; }
+.cal-day.custom { border-color: var(--tan); }
+.cal-day.full { background: #f4e6e4; }
+.cal-day.selected { outline: 2px solid var(--brown); outline-offset: 1px; }
+.cal-day.today .num { text-decoration: underline; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 4px; }
+.dot.open { background: #fff; border: 1px solid var(--line); }
+.dot.full { background: #f4e6e4; }
+.dot.custom { background: #fff; border: 2px solid var(--tan); }
+.dot.closed { background: #ece8e3; }
+
+.day-card h2 { font: 600 20px 'League Spartan', sans-serif; margin: 0 0 4px; }
+.day-mode { margin: 0 0 14px; font-size: 14px; }
+.slot-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; background: #fff;
+}
+.slot-row .t { font-weight: 600; flex: 1; min-width: 140px; }
+.slot-row .booked { font-size: 13px; color: var(--ok); }
+.slot-row .free { font-size: 13px; color: var(--muted); }
+.slot-row label { font-size: 13px; display: flex; gap: 4px; align-items: center; cursor: pointer; }
+.slot-row input[type=checkbox] { accent-color: var(--brown); }
+.inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 6px; }
+.inline-form input[type=time] { width: 130px; }
+.day-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* ---------- weekly ---------- */
+.weekly-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.weekday h3 { font: 600 18px 'League Spartan', sans-serif; margin: 0 0 10px; }
+.weekday .empty { color: var(--muted); font-size: 14px; margin: 0 0 6px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20;
+  background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; box-shadow: var(--shadow); max-width: calc(100% - 32px);
+}
+.toast.bad { background: var(--bad); }
+
+@media (max-width: 760px) {
+  .topbar { padding: 8px 12px; gap: 8px; }
+  .tabs { order: 3; width: 100%; justify-content: space-between; }
+  .tab { padding: 8px 10px; font-size: 14px; }
+  .container { padding: 16px 12px 60px; }
+  .booking { grid-template-columns: 1fr; }
+  .b-side { align-items: center; flex-direction: row; justify-content: space-between; }
+  .b-receipt { width: 84px; height: 84px; }
+  .schedule-grid { grid-template-columns: 1fr; }
+  .cal-day { font-size: 14px; border-radius: 9px; }
+  .cal-day small { font-size: 9px; }
+}

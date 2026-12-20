@@ -1,0 +1,528 @@
+// Pretty Huenic — customer booking flow.
+// Steps: home → services → design → policies → details → confirm → done
+(function () {
+  'use strict';
+
+  const C = window.PH_CONFIG;
+  const $ = (id) => document.getElementById(id);
+  const db = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
+  try { window.emailjs && emailjs.init({ publicKey: C.emailjs.publicKey }); } catch (e) { /* email is optional */ }
+
+  const STEPS = ['home', 'services', 'design', 'policies', 'details', 'confirm', 'done'];
+
+  // ---------- state (kept for this browser tab so a refresh doesn't lose it) ----------
+  const STORE_KEY = 'ph-booking-v1';
+  const fresh = () => ({
+    service: null,        // service id
+    removal: false,
+    design: null,         // tier id
+    designDecided: false, // pressed SKIP or NEXT
+    agreed: false,
+    firstName: '', lastName: '', instagram: '', email: '',
+    date: null,           // 'YYYY-MM-DD'
+    slot: null,           // { start, end, squeeze }
+    payment: C.paymentMethods[0].id,
+    done: null,           // { firstName, dateText, timeText } after submit
+  });
+  let state = fresh();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
+    if (saved && typeof saved === 'object') state = Object.assign(fresh(), saved);
+  } catch (e) { /* storage unavailable */ }
+  const save = () => { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } };
+
+  let receiptFile = null;
+
+  // ---------- helpers ----------
+  const findService = (id) => C.services.find((s) => s.id === id) || null;
+  const findTier = (id) => C.designTiers.find((t) => t.id === id) || null;
+  const findPay = (id) => C.paymentMethods.find((m) => m.id === id) || C.paymentMethods[0];
+
+  function serviceText() {
+    const s = findService(state.service);
+    if (s && state.removal) return `${s.label} & Removal`;
+    if (s) return s.label;
+    return state.removal ? 'Removal' : '';
+  }
+  function totals() {
+    const base = (findService(state.service)?.price || 0) + (findTier(state.design)?.price || 0);
+    if (!state.removal) return { min: base, max: base };
+    return { min: base + C.removal.priceMin, max: base + C.removal.priceMax };
+  }
+  function totalText() {
+    const t = totals();
+    return t.min === t.max ? PH.peso(t.min) : `${PH.peso(t.min)} – ${PH.peso(t.max)}`;
+  }
+  function dateText(ymd) {
+    const d = PH.parseYmd(ymd);
+    return `${PH.DOW_FULL[d.getDay()]}, ${PH.MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}`;
+  }
+  const downPayment = () => (state.slot && state.slot.squeeze ? C.downPayment.squeeze : C.downPayment.regular);
+
+  function detailsValid() {
+    const emailOk = !state.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email);
+    return state.firstName.trim() && state.lastName.trim() && state.instagram.trim() && emailOk && state.date && state.slot;
+  }
+
+  // Which step is the furthest the customer may open right now?
+  function furthestAllowed() {
+    if (state.done) return 'done';
+    if (!(state.service || state.removal)) return 'services';
+    if (!state.designDecided) return 'design';
+    if (!state.agreed) return 'policies';
+    if (!detailsValid()) return 'details';
+    return 'confirm';
+  }
+
+  // ---------- router ----------
+  function currentStep() {
+    const h = location.hash.replace('#', '');
+    return STEPS.includes(h) ? h : 'home';
+  }
+  function go(step) {
+    if (location.hash === '#' + step) render();
+    else location.hash = step;
+  }
+  function render() {
+    let step = currentStep();
+    // A finished booking: leaving the thank-you page starts over.
+    if (state.done && step !== 'done') { state = fresh(); save(); }
+    if (step === 'done' && !state.done) step = 'home';
+    const limit = furthestAllowed();
+    if (step !== 'home' && STEPS.indexOf(step) > STEPS.indexOf(limit)) {
+      step = limit;
+      history.replaceState(null, '', '#' + step);
+    }
+    document.querySelectorAll('.step').forEach((el) => { el.hidden = el.dataset.step !== step; });
+    window.scrollTo(0, 0);
+    const fns = { services: renderServices, design: renderDesign, policies: renderPolicies, details: renderDetails, confirm: renderConfirm, done: renderDone };
+    if (fns[step]) fns[step]();
+  }
+  window.addEventListener('hashchange', render);
+
+  // ---------- services ----------
+  function renderServices() {
+    const big = $('serviceList');
+    const small = $('smallServiceList');
+    big.innerHTML = '';
+    small.innerHTML = '';
+
+    C.services.forEach((s) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = (s.small ? 'small-card' : 'service-card') + ' choosable' + (state.service === s.id ? ' selected' : '');
+      btn.setAttribute('aria-pressed', state.service === s.id ? 'true' : 'false');
+      btn.innerHTML = s.small
+        ? `<span class="check" aria-hidden="true">✓</span>
+           <p class="svc-name">${PH.escape(s.label)}</p>
+           <p class="svc-desc">${PH.escape(s.desc)}</p>
+           <span class="svc-price">${PH.peso(s.price)}</span>`
+        : `<span class="check" aria-hidden="true">✓</span>
+           <span class="svc-photo"><img src="${s.img}" alt=""></span>
+           <span class="svc-body">
+             <p class="svc-name">${PH.escape(s.label)}</p>
+             <p class="svc-desc">${PH.escape(s.desc)}</p>
+             ${s.note ? `<p class="svc-note">${PH.escape(s.note)}</p>` : ''}
+             <span class="svc-price">${PH.peso(s.price)}</span>
+           </span>`;
+      btn.addEventListener('click', () => {
+        state.service = state.service === s.id ? null : s.id;
+        save();
+        renderServices();
+      });
+      (s.small ? small : big).appendChild(btn);
+    });
+
+    const r = C.removal;
+    const rb = document.createElement('button');
+    rb.type = 'button';
+    rb.className = 'small-card choosable' + (state.removal ? ' selected' : '');
+    rb.setAttribute('aria-pressed', state.removal ? 'true' : 'false');
+    rb.innerHTML = `<span class="check" aria-hidden="true">✓</span>
+      <p class="svc-name">${PH.escape(r.label)} <span class="addon-tag">add-on</span></p>
+      <p class="svc-desc">${PH.escape(r.desc)}</p>
+      <span class="svc-price">${PH.peso(r.priceMin)}–${PH.peso(r.priceMax)}</span>`;
+    rb.addEventListener('click', () => {
+      state.removal = !state.removal;
+      save();
+      renderServices();
+    });
+    small.appendChild(rb);
+
+    const chosen = !!(state.service || state.removal);
+    $('step-services').classList.toggle('has-choice', chosen);
+    $('servicesNext').disabled = !chosen;
+  }
+  $('servicesNext').addEventListener('click', () => go('design'));
+
+  // ---------- design tiers ----------
+  function renderDesign() {
+    const list = $('tierList');
+    list.innerHTML = '';
+    C.designTiers.forEach((t) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tier choosable' + (state.design === t.id ? ' selected' : '');
+      btn.setAttribute('aria-pressed', state.design === t.id ? 'true' : 'false');
+      btn.innerHTML = `<span class="check" aria-hidden="true">✓</span>
+        <span class="tier-text">
+          <p class="tier-name">${PH.escape(t.label)}</p>
+          <p class="tier-desc">${PH.escape(t.desc)}</p>
+        </span>
+        <span class="tier-photo">
+          <img src="${t.img}" alt="${PH.escape(t.label)} nail design example" loading="lazy">
+          <span class="tier-price">${PH.peso(t.price)}</span>
+        </span>`;
+      btn.addEventListener('click', () => {
+        state.design = state.design === t.id ? null : t.id;
+        save();
+        renderDesign();
+      });
+      list.appendChild(btn);
+    });
+    $('step-design').classList.toggle('has-choice', !!state.design);
+    $('designNext').textContent = state.design ? 'NEXT' : 'SKIP';
+  }
+  $('designNext').addEventListener('click', () => {
+    state.designDecided = true;
+    save();
+    go('policies');
+  });
+
+  // ---------- policies ----------
+  function renderPolicies() {
+    $('agreeCheck').checked = state.agreed;
+    $('policiesNext').disabled = !state.agreed;
+  }
+  $('agreeCheck').addEventListener('change', (e) => {
+    state.agreed = e.target.checked;
+    save();
+    $('policiesNext').disabled = !state.agreed;
+  });
+  $('policiesNext').addEventListener('click', () => go('details'));
+
+  // ---------- details: form + calendar ----------
+  const fields = { firstName: 'firstName', lastName: 'lastName', instagram: 'igUsername', email: 'email' };
+  Object.entries(fields).forEach(([key, id]) => {
+    $(id).addEventListener('input', (e) => {
+      state[key] = e.target.value;
+      save();
+      updateDetailsButton();
+    });
+  });
+
+  const today = new Date();
+  const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const lastMonth = new Date(today.getFullYear(), today.getMonth() + C.monthsAhead, 1);
+  let viewMonth = new Date(firstMonth);
+  const monthCache = {};   // 'YYYY-MM' -> { slots: {date: [...]}, error }
+  let loadToken = 0;
+
+  function monthKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+
+  async function loadMonth(d, force) {
+    const key = monthKey(d);
+    if (monthCache[key] && !force) return monthCache[key];
+    const from = PH.ymd(new Date(d.getFullYear(), d.getMonth(), 1));
+    const to = PH.ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+    const { data, error } = await db.rpc('get_available_slots', { p_from: from, p_to: to });
+    if (error) return { slots: {}, error };
+    const slots = {};
+    (data || []).forEach((r) => {
+      (slots[r.slot_date] = slots[r.slot_date] || []).push({
+        start: r.start_time.slice(0, 5), end: r.end_time.slice(0, 5), squeeze: !!r.is_squeeze, taken: !!r.taken,
+      });
+    });
+    monthCache[key] = { slots };
+    return monthCache[key];
+  }
+
+  async function renderCalendar() {
+    $('monthLabel').textContent = `${PH.MONTHS[viewMonth.getMonth()]} ${viewMonth.getFullYear()}`;
+    $('prevMonth').disabled = viewMonth <= firstMonth;
+    $('nextMonth').disabled = viewMonth >= lastMonth;
+
+    const token = ++loadToken;
+    const key = monthKey(viewMonth);
+    if (!monthCache[key]) {
+      drawGrid({ slots: {} }, true);
+      $('calStatus').textContent = 'Loading open dates…';
+    }
+    const month = await loadMonth(viewMonth);
+    if (token !== loadToken) return;
+    drawGrid(month, false);
+    if (month.error) {
+      $('calStatus').textContent = "Couldn't load open dates. Check your connection and try again.";
+    } else {
+      const anyOpen = Object.values(month.slots).some((list) => list.some((s) => !s.taken));
+      $('calStatus').textContent = anyOpen ? '' : 'No open dates this month.';
+    }
+    renderSlots();
+  }
+
+  function drawGrid(month, loading) {
+    const grid = $('calGrid');
+    grid.innerHTML = '';
+    PH.DOW.forEach((d) => {
+      const el = document.createElement('div');
+      el.className = 'cal-dow';
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+    const y = viewMonth.getFullYear();
+    const m = viewMonth.getMonth();
+    for (let i = 0; i < new Date(y, m, 1).getDay(); i++) grid.appendChild(document.createElement('div'));
+    const days = new Date(y, m + 1, 0).getDate();
+    const todayKey = PH.ymd(today);
+    for (let day = 1; day <= days; day++) {
+      const key = PH.ymd(new Date(y, m, day));
+      const list = month.slots[key] || [];
+      const open = list.some((s) => !s.taken);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-day' + (state.date === key ? ' selected' : '') + (key === todayKey ? ' today' : '');
+      btn.textContent = day;
+      btn.disabled = loading || !open;
+      btn.setAttribute('aria-label', `${PH.MONTHS[m]} ${day}${open ? '' : ', not available'}`);
+      if (open) {
+        btn.addEventListener('click', () => {
+          if (state.date !== key) { state.date = key; state.slot = null; }
+          save();
+          drawGrid(month, false);
+          renderSlots();
+          updateDetailsButton();
+        });
+      }
+      grid.appendChild(btn);
+    }
+  }
+
+  function renderSlots() {
+    const wrap = $('slotsWrap');
+    wrap.innerHTML = '';
+    wrap.classList.remove('has-choice');
+    const month = monthCache[monthKey(viewMonth)];
+    if (!state.date || !month || !state.date.startsWith(monthKey(viewMonth))) {
+      $('dateLabel').hidden = true;
+      return;
+    }
+    $('dateLabel').hidden = false;
+    $('dateLabel').textContent = dateText(state.date);
+    const list = month.slots[state.date] || [];
+    // Drop a picked slot that has since been taken.
+    if (state.slot && !list.some((s) => s.start === state.slot.start && !s.taken)) state.slot = null;
+    if (!list.length) {
+      wrap.innerHTML = '<p class="slots-empty">No times left on this day.</p>';
+      return;
+    }
+    list.forEach((s) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const selected = state.slot && state.slot.start === s.start;
+      btn.className = 'slot-btn' + (selected ? ' selected' : '');
+      btn.disabled = s.taken;
+      btn.innerHTML = `${PH.slotLabel(s.start, s.end)}${s.squeeze ? '<small>Squeeze-in · ₱500 down payment</small>' : ''}${s.taken ? '<small>Booked</small>' : ''}`;
+      if (!s.taken) {
+        btn.addEventListener('click', () => {
+          state.slot = { start: s.start, end: s.end, squeeze: s.squeeze };
+          save();
+          renderSlots();
+          updateDetailsButton();
+        });
+      }
+      wrap.appendChild(btn);
+    });
+    wrap.classList.toggle('has-choice', !!state.slot);
+  }
+
+  function updateDetailsButton() {
+    $('detailsNext').disabled = !detailsValid();
+    const emailBad = state.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email);
+    $('detailsError').textContent = emailBad ? 'Please check your email address.' : '';
+  }
+
+  function renderDetails() {
+    Object.entries(fields).forEach(([key, id]) => { $(id).value = state[key]; });
+    if (state.date) {
+      const d = PH.parseYmd(state.date);
+      const m = new Date(d.getFullYear(), d.getMonth(), 1);
+      if (m >= firstMonth && m <= lastMonth) viewMonth = m;
+    }
+    updateDetailsButton();
+    renderCalendar();
+  }
+
+  $('prevMonth').addEventListener('click', () => {
+    viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1);
+    renderCalendar();
+  });
+  $('nextMonth').addEventListener('click', () => {
+    viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1);
+    renderCalendar();
+  });
+  $('detailsNext').addEventListener('click', () => { if (detailsValid()) go('confirm'); });
+
+  // ---------- confirm & pay ----------
+  function renderConfirm() {
+    const tier = findTier(state.design);
+    const rows = [
+      ['Name', `${state.firstName.trim()} ${state.lastName.trim()}`],
+      ['Instagram', state.instagram.trim()],
+      state.email.trim() ? ['Email', state.email.trim()] : null,
+      ['Date', dateText(state.date)],
+      ['Time', PH.slotLabel(state.slot.start, state.slot.end)],
+      ['Service', serviceText()],
+      ['Design', tier ? tier.label : 'None'],
+    ].filter(Boolean);
+    $('summaryList').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${PH.escape(v)}</dd>`).join('');
+    $('summaryTotal').textContent = totalText();
+    $('downPaymentText').textContent = `${PH.peso(downPayment())} DOWN PAYMENT${state.slot.squeeze ? ' (squeeze-in)' : ''}`;
+    renderPayTabs();
+    showReceipt();
+    $('confirmError').textContent = '';
+  }
+
+  function renderPayTabs() {
+    const tabs = $('payTabs');
+    tabs.innerHTML = '';
+    C.paymentMethods.forEach((m) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pay-tab' + (m.id === state.payment ? ' active' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', m.id === state.payment ? 'true' : 'false');
+      b.textContent = m.label;
+      b.addEventListener('click', () => { state.payment = m.id; save(); renderPayTabs(); });
+      tabs.appendChild(b);
+    });
+    const m = findPay(state.payment);
+    $('qrImage').src = m.img;
+    $('qrImage').alt = `${m.label} QR code`;
+    $('accountName').textContent = m.accountName;
+  }
+
+  let previewUrl = '';
+  function showReceipt() {
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
+    if (receiptFile) {
+      $('fileNameText').textContent = receiptFile.name;
+      previewUrl = URL.createObjectURL(receiptFile);
+      $('filePreviewImg').src = previewUrl;
+      $('filePreview').hidden = false;
+    } else {
+      $('fileNameText').textContent = 'No file selected';
+      $('filePreview').hidden = true;
+      $('receiptFile').value = '';
+    }
+    $('submitBtn').disabled = !receiptFile;
+  }
+  $('filePreviewImg').addEventListener('error', () => { $('filePreviewImg').removeAttribute('src'); });
+  $('receiptFile').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    $('confirmError').textContent = '';
+    if (f && f.type && !f.type.startsWith('image/')) {
+      $('confirmError').textContent = 'Please choose an image of your receipt.';
+      receiptFile = null;
+    } else if (f && f.size > 20 * 1024 * 1024) {
+      $('confirmError').textContent = 'That image is too large (max 20MB).';
+      receiptFile = null;
+    } else {
+      receiptFile = f || null;
+    }
+    showReceipt();
+  });
+  $('removeFileBtn').addEventListener('click', () => { receiptFile = null; showReceipt(); });
+
+  $('submitBtn').addEventListener('click', async () => {
+    if (!receiptFile || !detailsValid()) return;
+    const btn = $('submitBtn');
+    const err = $('confirmError');
+    err.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'UPLOADING RECEIPT…';
+
+    try {
+      // 1. Upload the receipt
+      const ext = (receiptFile.name.split('.').pop() || 'jpg').toLowerCase();
+      const safeExt = /^[a-z0-9]{1,5}$/.test(ext) ? ext : 'jpg';
+      const path = `${state.date}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
+      const up = await db.storage.from('receipts').upload(path, receiptFile, {
+        cacheControl: '3600', upsert: false, contentType: receiptFile.type || 'application/octet-stream',
+      });
+      if (up.error) throw up.error;
+      const receiptUrl = db.storage.from('receipts').getPublicUrl(path).data.publicUrl;
+
+      // 2. Save the booking (the database checks the slot is still free)
+      btn.textContent = 'SUBMITTING…';
+      const s = findService(state.service);
+      const tier = findTier(state.design);
+      const { data, error } = await db.rpc('create_booking', {
+        p_date: state.date,
+        p_start: state.slot.start,
+        p_first_name: state.firstName.trim(),
+        p_last_name: state.lastName.trim(),
+        p_instagram: state.instagram.trim(),
+        p_email: state.email.trim(),
+        p_service: s ? s.label : 'Removal',
+        p_additional: s && state.removal ? `Removal (${PH.peso(C.removal.priceMin)}–${PH.peso(C.removal.priceMax)})` : null,
+        p_design: tier ? tier.label : null,
+        p_total_price: totals().max,
+        p_payment_method: findPay(state.payment).label,
+        p_receipt_url: receiptUrl,
+      });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+
+      // 3. Email the studio (a failed email doesn't undo the booking)
+      try {
+        await emailjs.send(C.emailjs.serviceId, C.emailjs.templateId, {
+          booking_id: row ? row.booking_id : '',
+          client_name: `${state.firstName.trim()} ${state.lastName.trim()}`,
+          instagram: state.instagram.trim() || 'None',
+          email: state.email.trim() || 'None',
+          booking_date: dateText(state.date),
+          booking_time: row ? row.time_label : PH.slotLabel(state.slot.start, state.slot.end),
+          service: serviceText(),
+          additional: state.removal ? 'Removal' : 'None',
+          design: tier ? tier.label : 'None',
+          total_price: totalText(),
+          down_payment: PH.peso(row ? row.down_payment : downPayment()),
+          payment_method: findPay(state.payment).label,
+          receipt_url: receiptUrl,
+          admin_url: `${C.siteUrl}/admin.html?booking=${row ? row.booking_id : ''}`,
+        });
+      } catch (mailErr) {
+        console.warn('Booking saved, but the email notification failed:', PH.errorText(mailErr));
+      }
+
+      state.done = {
+        firstName: state.firstName.trim(),
+        when: `${dateText(state.date)}, ${PH.slotLabel(state.slot.start, state.slot.end)}`,
+      };
+      receiptFile = null;
+      Object.keys(monthCache).forEach((k) => delete monthCache[k]);
+      save();
+      go('done');
+    } catch (e) {
+      const msg = PH.errorText(e);
+      err.textContent = `Booking failed: ${msg}`;
+      if (/no longer available|just booked/i.test(msg)) {
+        Object.keys(monthCache).forEach((k) => delete monthCache[k]);
+        state.slot = null;
+        save();
+        err.innerHTML = `${PH.escape(msg)} <a href="#details">Pick another time</a>`;
+      }
+    } finally {
+      btn.textContent = 'SUBMIT BOOKING';
+      btn.disabled = !receiptFile;
+    }
+  });
+
+  // ---------- done ----------
+  function renderDone() {
+    const d = state.done || {};
+    $('doneText').innerHTML = `Thank you${d.firstName ? ', <strong>' + PH.escape(d.firstName) + '</strong>' : ''}! Your booking request for <strong>${PH.escape(d.when || '')}</strong> has been submitted.`;
+  }
+
+  render();
+})();
