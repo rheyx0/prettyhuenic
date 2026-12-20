@@ -249,8 +249,6 @@ p { margin: 0 0 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 18px; }
 .field .optional { color: var(--muted); font-size: 14px; }
 .field-label { display: block; }
-/* As in Canva: Instagram and Email sit under First Name, one per row. */
-.field-left { grid-column: 1; }
 .field input {
   width: 100%; padding: 13px 18px;
   border: 1px solid rgba(85,63,51,.12); border-radius: 999px;

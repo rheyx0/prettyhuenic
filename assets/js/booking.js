@@ -321,7 +321,7 @@
       const selected = state.slot && state.slot.start === s.start;
       btn.className = 'slot-btn' + (selected ? ' selected' : '');
       btn.disabled = s.taken;
-      btn.innerHTML = `${PH.slotLabel(s.start, s.end)}${s.squeeze ? '<small>Squeeze-in · ₱500 down payment</small>' : ''}${s.taken ? '<small>Booked</small>' : ''}`;
+      btn.innerHTML = `${PH.slotLabel(s.start, s.end)}${s.squeeze ? '<small>Squeeze-in · ₱500 down payment</small>' : ''}`;
       if (!s.taken) {
         btn.addEventListener('click', () => {
           state.slot = { start: s.start, end: s.end, squeeze: s.squeeze };
