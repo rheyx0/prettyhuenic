@@ -36,7 +36,7 @@
   const sampleDone = () => ({ firstName: 'Sample', when: `${dateText(state.date)}, ${PH.slotLabel(state.slot.start, state.slot.end)}` });
   if (PREVIEW) {
     state = Object.assign(fresh(), {
-      service: C.services[0].id, design: C.designTiers[0].id, designDecided: true, agreed: true,
+      service: C.services[0].id, addonDecided: true, design: C.designTiers[0].id, designDecided: true, agreed: true,
       firstName: 'Sample', lastName: 'Customer', instagram: '@sample', email: 'sample@example.com',
       date: PH.ymd(new Date(Date.now() + 7 * 864e5)), slot: { start: '13:00', end: '15:00', squeeze: false },
     });
