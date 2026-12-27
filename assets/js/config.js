@@ -13,53 +13,45 @@ window.PH_CONFIG = {
 
   siteUrl: 'https://prettyhuenic.vercel.app',
 
-  // Main services: the customer picks ONE.
+  // Main services: the customer picks ONE (or skips to add-ons only).
   services: [
     {
       id: 'softgel',
       label: 'Soft Gel Extensions',
-      price: 1000,
-      img: 'assets/img/svc-softgel.webp',
+      price: 900,
+      duration: 'Approx. 2 hours',
+      img: 'assets/img/svc-card-softgel.webp',
       desc: 'Add instant length using lightweight full nail tips for a natural look.',
     },
     {
-      id: 'builder',
-      label: 'Builder Gel / Hard Gel Overlay',
+      id: 'overlay',
+      label: 'Hard Gel Overlay / Reconstruction',
       price: 900,
-      img: 'assets/img/svc-builder.webp',
+      duration: 'Approx. 2-3 hours',
+      img: 'assets/img/svc-card-overlay.webp',
       desc: 'Flexible strength for natural nails. Ideal for weak or brittle nails that need support without added length.',
-      note: 'Hard Gel Overlay: strong, rigid protection, best for maximum durability and longer wear.',
     },
     {
       id: 'hardgel',
-      label: 'Hard Gel Extensions / Dual Form',
+      label: 'Hard Gel Extensions using Dual Form',
       price: 1100,
-      img: 'assets/img/svc-hardgel.webp',
-      desc: 'Durable nail extension using hard gel to add length, strength, and structure to the natural nail. Dual Form uses a mold to create a clean, even extension.',
-    },
-    {
-      id: 'fillin',
-      label: 'Fill In',
-      price: 700,
-      small: true,
-      desc: 'Maintenance and refill for grown-out gel overlay & extensions.',
+      duration: 'Approx. 2-3 hours',
+      img: 'assets/img/svc-card-hardgel.webp',
+      desc: 'Durable nail extension using hard gel to add length, strength, and structure to the natural nail.',
     },
   ],
 
-  // Removal is an optional add-on (its own step after Services).
-  removal: {
-    id: 'removal',
-    label: 'Removal',
-    priceMin: 200,
-    priceMax: 300,
-    desc: 'Safe removal of existing nail enhancement',
-  },
+  // Optional add-ons (their own step after Services). Any number can be picked.
+  addons: [
+    { id: 'fillin',  label: 'Fill In', priceMin: 700, priceMax: 700, desc: 'Maintenance and refill for grown-out gel overlay & extensions.' },
+    { id: 'removal', label: 'Removal', priceMin: 200, priceMax: 350, desc: 'Safe removal of existing nail enhancement' },
+  ],
 
   designTiers: [
     { id: 'classic',   label: 'Classic',    price: 399, img: 'assets/img/tier-classic.webp',   desc: 'Plain/solid colors and plain cat-eye designs' },
     { id: 'advance',   label: 'Advance',    price: 499, img: 'assets/img/tier-advance.webp',   desc: 'Full-set chrome, French tips, simple nail art, and minimal gems' },
     { id: 'intricate', label: 'Intricate',  price: 599, img: 'assets/img/tier-intricate.webp', desc: 'Detailed nail art, chrome, gems, and 3D elements' },
-    { id: 'fullmax',   label: 'Full / Max', price: 699, img: 'assets/img/tier-fullmax.webp',   desc: 'Fully glammed sets with elaborate nail art, multiple embellishments, layered details, and 3D elements' },
+    { id: 'fullmax',   label: 'Full / Max', price: 699, priceMax: 899, img: 'assets/img/tier-fullmax.webp',   desc: 'Fully glammed sets with elaborate nail art, multiple embellishments, layered details, and 3D elements' },
   ],
 
   paymentMethods: [

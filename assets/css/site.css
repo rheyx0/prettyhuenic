@@ -181,22 +181,41 @@ p { margin: 0 0 14px; }
   transition: filter .25s, opacity .25s, transform .15s, box-shadow .25s;
 }
 .service-card {
-  display: grid; grid-template-columns: 42% 1fr; align-items: center;
-  min-height: 220px; border-radius: 34px; overflow: hidden;
-  background: linear-gradient(100deg, #f3efea 0%, #e5ded6 100%);
-  box-shadow: var(--shadow);
+  display: block; cursor: default;
+  aspect-ratio: 883 / 240; min-height: 210px;
+  border-radius: 30px; overflow: hidden;
+  background: #efebe6; box-shadow: var(--shadow);
 }
-.service-card .svc-photo { height: 100%; position: relative; }
-.service-card .svc-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
-.svc-body { padding: 24px 30px 24px 18px; text-align: center; }
-.svc-name { font: 700 19px/1.2 var(--bold); letter-spacing: .03em; text-transform: uppercase; margin: 0 0 12px; }
-.svc-desc { font-size: 17px; color: #3a332f; margin: 0; }
-.svc-note { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.service-card .svc-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: left center;
+}
+.service-card .svc-body {
+  position: absolute; top: 0; bottom: 0; left: 40%; right: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px 28px; text-align: center;
+}
+.svc-name { font: 700 19px/1.2 var(--bold); letter-spacing: .03em; text-transform: uppercase; margin: 0 0 8px; }
+.svc-desc { font-size: 17px; line-height: 1.3; color: #3a332f; margin: 0; }
+.svc-meta { font-size: 17px; margin: 14px 0 10px; color: #2b2522; }
+.svc-book {
+  border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer;
+  background: var(--brown); color: #fff; font: 700 13px/1.2 var(--bold);
+  transition: transform .15s, filter .2s;
+}
+.svc-book:hover { filter: brightness(1.15); }
+.svc-book:active { transform: scale(.97); }
 .svc-price { display: block; text-align: right; font-size: 18px; margin-top: 12px; }
+.addons-only { text-align: center; margin: 28px 0 0; color: var(--muted); font-size: 16px; }
+.link-btn { border: 0; background: none; padding: 4px; font: inherit; color: var(--brown); text-decoration: underline; cursor: pointer; }
+.top-strip {
+  background: #fbf8f6; color: #4f4540; text-align: center;
+  font: 400 13px/1 var(--body); letter-spacing: .04em; padding: 8px 12px;
+}
 .small-services { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
 .small-card {
   padding: 22px 20px 16px; border-radius: 24px;
-  background: #e6dbcf url('../img/paper.webp') center / cover;
+  background: #e8d3b5;
   box-shadow: var(--shadow); min-height: 118px;
 }
 .small-card .svc-name { margin-bottom: 4px; font-size: 18px; }
@@ -358,9 +377,10 @@ p { margin: 0 0 14px; }
   .russian-photo { justify-self: center; max-width: 240px; }
   .step-actions { justify-content: center; }
   .btn { width: 100%; max-width: 360px; }
-  .service-card { grid-template-columns: 1fr; min-height: 0; }
-  .service-card .svc-photo { height: 190px; }
-  .svc-body { padding: 18px 20px 20px; }
+  .service-card { aspect-ratio: auto; min-height: 0; border-radius: 24px; }
+  .service-card .svc-bg { position: static; display: block; height: 170px; }
+  .service-card .svc-body { position: static; padding: 16px 18px 20px; }
+  .svc-desc, .svc-meta { font-size: 16px; }
   .small-services { grid-template-columns: 1fr; }
   .tier, .tier:nth-child(even) { grid-template-columns: 1fr; gap: 10px; }
   .tier:nth-child(even) .tier-text { order: 0; }

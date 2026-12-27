@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Pinyon+Script&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=202612271047">
+<link rel="stylesheet" href="assets/css/site.css?v=202612271053">
 
 <script>
   // Old email links (?approve=ID / ?reject=ID) now open the admin page.
@@ -27,6 +27,7 @@
 
 <!-- =================== STEP: HOME =================== -->
 <main id="step-home" class="step" data-step="home">
+  <div class="top-strip">PRETTY HUENIC NAILS 2024</div>
 
   <section class="hero">
     <img class="hero-bg" src="assets/img/hero.webp" alt="">
@@ -48,7 +49,6 @@
         <p>Hi, I'm Erin, a certified Russian manicurist based in Davao City.</p>
         <p>I specialize in moodboard-inspired nail designs that are creative, unique, and tailored to your style. I love creating sets that help bring your ideas to life. Every set is made with creativity, precision, and attention to detail.</p>
         <p>I can't wait to create a set that's uniquely yours!</p>
-        <a class="btn-outline" href="#policies">Book Now <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -72,12 +72,12 @@
           <li>Neater-looking nail grow-out</li>
           <li>Detailed, polished finish</li>
         </ul>
-        <p>First time? No worries! <span class="tan">Every step is performed with care and adjusted to your natural nail and skin condition.</span></p>
+        <p class="tan">Every step is performed with care and adjusted to your natural nail and skin condition.</p>
       </div>
     </div>
 
     <div class="step-actions">
-      <a class="btn" href="#policies">NEXT</a>
+      <a class="btn-outline" href="#policies">Book Now <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
@@ -171,14 +171,10 @@
     <h2 class="t-title"><img class="t-img" src="assets/img/title-services.webp" width="272" height="47" alt="Services"></h2>
     <div class="divider" aria-hidden="true"><span>✦</span></div>
     <p class="subtitle">All services include Russian Manicure</p>
-    <p class="hint">Choose your service.</p>
 
     <div id="serviceList" class="service-list"></div>
-    <div id="smallServiceList" class="small-services"></div>
 
-    <div class="step-actions">
-      <button class="btn" id="servicesNext" type="button" disabled>NEXT</button>
-    </div>
+    <p class="addons-only">Only need a fill-in or removal? <button class="link-btn" id="addonsOnly" type="button">Skip to add-ons →</button></p>
   </section>
 </main>
 
@@ -186,9 +182,10 @@
 <main id="step-addon" class="step" data-step="addon" hidden>
   <section class="wrap section">
     <a class="back" href="#services">← Back</a>
-    <h2 class="t-title pearl-title"><span class="pearl">Add-on</span></h2>
+    <h2 class="t-title"><img class="t-img" src="assets/img/title-addon.webp" width="491" height="47" alt="Add-on Service"></h2>
     <div class="divider" aria-hidden="true"><span>✦</span></div>
-    <p class="hint">Need your old set removed? Add it here, or skip.</p>
+    <p class="subtitle">For nail fills and foreign removals, we will first assess your nail condition to determine the appropriate service and ensure the best care for your nails.</p>
+    <p class="hint" id="addonHint" hidden>You skipped the main services, so pick at least one add-on.</p>
 
     <div id="addonList" class="small-services"></div>
 
@@ -309,7 +306,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
-<script src="assets/js/config.js?v=202612271047"></script>
-<script src="assets/js/booking.js?v=202612271047"></script>
+<script src="assets/js/config.js?v=202612271053"></script>
+<script src="assets/js/booking.js?v=202612271053"></script>
 </body>
 </html>

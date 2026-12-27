@@ -2,7 +2,7 @@
 
 This branch (`redesign-admin`) contains:
 
-- `index.html`: the new booking flow. Home → Before you Book → Services → Add-on (Removal, can skip) → Design tiers (can skip) → Details → Confirm & Pay → Done.
+- `index.html`: the new booking flow. Home → Before you Book → Services → Add-on Service (Fill In / Removal, can skip) → Design tiers (can skip) → Details → Confirm & Pay → Done. Customers who only need a fill-in or removal can skip services and pick an add-on instead.
 - `admin.html`: the client's admin page. It has three tabs: bookings (approve/reject), a schedule calendar, and weekly hours.
 - `supabase/migrations/001_schedule_and_admin.sql`: the new tables and functions. It only adds things, so it's safe to run while the old site is still live.
 - `supabase/migrations/002_lockdown.sql`: removes public access to the `bookings` table. Run it **only after** the new site is live.
@@ -31,7 +31,11 @@ This branch (`redesign-admin`) contains:
 
   The client should review these. Days she changes in the *Schedule* tab override the weekly hours for that date only.
 - **Squeeze-in** slots require a ₱500 down payment; regular slots require ₱300.
-- **Prices** follow the Canva design: Classic ₱399, Advance ₱499, Intricate ₱599, Full/Max ₱699.
+- **Prices** follow the Canva design and live in `assets/js/config.js`:
+  - Services: Soft Gel Extensions ₱900, Hard Gel Overlay / Reconstruction ₱900, Hard Gel Extensions using Dual Form ₱1,100.
+  - Add-ons: Fill In ₱700, Removal ₱200–₱350.
+  - Design tiers: Classic ₱399, Advance ₱499, Intricate ₱599, Full/Max ₱699–₱899.
+  - When a range is involved, the booking total shows a range and the highest amount is saved.
 - **Slot blocking.** A slot is blocked as soon as a booking is *pending*. Rejecting or cancelling the booking frees it again.
 - **Email.** The EmailJS template keeps working. Old Approve/Reject links in emails redirect to the admin page, which asks the client to log in. Optionally, change the template's links to `{{admin_url}}` and its subject to something like "New booking".
 - **Fonts.** The headings ("What is Russian Manicure?", "Services", "Before you Book", "Welcome!", etc.) are images rendered straight from the Canva design. They use the exact Canva fonts, which are paid fonts that can't be hosted as web fonts. To change a heading's wording, re-export it from Canva. Body text uses Glacial Indifference (a free font, also from the design). "Pretty Huenic" uses TAN Pearl, which is self-hosted.
