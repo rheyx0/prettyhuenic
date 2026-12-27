@@ -34,7 +34,7 @@
   // Preview mode (?preview in the URL): sample details so every step can be
   // viewed directly. Nothing is saved and bookings can't be submitted.
   const PREVIEW = new URLSearchParams(location.search).has('preview');
-  const sampleDone = () => ({ firstName: 'Sample', when: `${dateText(state.date)}, ${PH.slotLabel(state.slot.start, state.slot.end)}` });
+  const sampleDone = () => ({ firstName: 'Sample', when: `${dateText(state.date)}, ${PH.time12(state.slot.start)}` });
   if (PREVIEW) {
     state = Object.assign(fresh(), {
       service: C.services[0].id, servicesDecided: true, addonDecided: true, design: C.designTiers[0].id, designDecided: true, agreed: true,
@@ -233,6 +233,7 @@
   });
   $('policiesNext').addEventListener('click', () => go('services'));
 
+  // Customers see only the start time; the slot's end is for the admin's schedule.
   // ---------- details: form + calendar ----------
   const fields = { firstName: 'firstName', lastName: 'lastName', instagram: 'igUsername', email: 'email' };
   Object.entries(fields).forEach(([key, id]) => {
@@ -353,7 +354,7 @@
       const selected = state.slot && state.slot.start === s.start;
       btn.className = 'slot-btn' + (selected ? ' selected' : '');
       btn.disabled = s.taken;
-      btn.innerHTML = `${PH.slotLabel(s.start, s.end)}${s.squeeze ? '<small>Squeeze-in · ₱500 down payment</small>' : ''}`;
+      btn.innerHTML = `${PH.time12(s.start)}${s.squeeze ? '<small>Squeeze-in · ₱500 down payment</small>' : ''}`;
       if (!s.taken) {
         btn.addEventListener('click', () => {
           state.slot = { start: s.start, end: s.end, squeeze: s.squeeze };
@@ -402,7 +403,7 @@
       ['Instagram', state.instagram.trim()],
       state.email.trim() ? ['Email', state.email.trim()] : null,
       ['Date', dateText(state.date)],
-      ['Time', PH.slotLabel(state.slot.start, state.slot.end)],
+      ['Time', PH.time12(state.slot.start)],
       ['Service', serviceText()],
       ['Design', tier ? tier.label : 'None'],
     ].filter(Boolean);
@@ -530,7 +531,7 @@
 
       state.done = {
         firstName: state.firstName.trim(),
-        when: `${dateText(state.date)}, ${PH.slotLabel(state.slot.start, state.slot.end)}`,
+        when: `${dateText(state.date)}, ${PH.time12(state.slot.start)}`,
       };
       receiptFile = null;
       Object.keys(monthCache).forEach((k) => delete monthCache[k]);
