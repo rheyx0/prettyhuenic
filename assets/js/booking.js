@@ -134,8 +134,24 @@
           <h3 class="svc-name">${PH.escape(s.label)}</h3>
           <p class="svc-desc">${PH.escape(s.desc)}</p>
           <p class="svc-meta">${PH.peso(s.price)} | ${PH.escape(s.duration.toUpperCase())}</p>
-          <button class="svc-book" type="button" aria-pressed="${on}">Book this service</button>
+          <button class="svc-book" type="button">Book this service</button>
         </div>`;
+      // Tapping the card picks it; tapping the picked card again un-picks it.
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+      card.setAttribute('aria-label', `${s.label}, ${PH.peso(s.price)}`);
+      const toggle = () => {
+        state.service = state.service === s.id ? null : s.id;
+        state.servicesDecided = !!state.service;
+        save();
+        renderServices();
+      };
+      card.addEventListener('click', (e) => { if (!e.target.closest('.svc-book')) toggle(); });
+      card.addEventListener('keydown', (e) => {
+        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); }
+      });
+      // "Book this service" picks it and moves straight on.
       card.querySelector('.svc-book').addEventListener('click', () => {
         state.service = s.id;
         state.servicesDecided = true;
@@ -145,7 +161,14 @@
       list.appendChild(card);
     });
     $('step-services').classList.toggle('has-choice', !!state.service);
+    $('servicesNext').hidden = !state.service;
   }
+  $('servicesNext').addEventListener('click', () => {
+    if (!state.service) return;
+    state.servicesDecided = true;
+    save();
+    go('addon');
+  });
   $('addonsOnly').addEventListener('click', () => {
     state.service = null;
     state.servicesDecided = true;
