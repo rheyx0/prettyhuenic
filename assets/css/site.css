@@ -238,6 +238,13 @@ p { margin: 0 0 14px; }
   background: var(--brown); color: #fff; font-size: 16px;
 }
 .choosable.selected .check { display: flex; }
+/* Add-ons are checkboxes: nothing greys out, an empty circle fills in when picked. */
+#addonList .check {
+  display: flex; background: transparent; color: transparent;
+  box-shadow: inset 0 0 0 2px rgba(85, 63, 51, .55);
+}
+#addonList .choosable.selected .check { background: var(--brown); color: #fff; box-shadow: none; }
+.addon-tip { margin: 10px 0 16px; }
 
 /* ---------- design tiers ---------- */
 .tier-list { display: grid; gap: 30px; margin-top: 10px; }

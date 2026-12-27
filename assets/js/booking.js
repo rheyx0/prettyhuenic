@@ -199,7 +199,6 @@
     });
     const any = state.addons.length > 0;
     const needOne = !state.service;
-    $('step-addon').classList.toggle('has-choice', any);
     $('addonNext').textContent = any || needOne ? 'NEXT' : 'SKIP';
     $('addonNext').disabled = needOne && !any;
     $('addonHint').hidden = !needOne;
