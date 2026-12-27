@@ -325,6 +325,12 @@ p { margin: 0 0 14px; }
 .slot-btn.selected { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--brown); }
 .slot-btn:disabled { background: #a59a92; opacity: .6; cursor: not-allowed; box-shadow: none; }
 .slots-empty { grid-column: 1 / -1; text-align: center; color: var(--muted); }
+.squeeze-link { text-align: center; margin: 22px 0 0; color: var(--muted); font-size: 16px; }
+.squeeze-card { background: rgba(255,255,255,.55); border-radius: 22px; padding: 22px 22px 14px; box-shadow: 0 6px 18px rgba(85,63,51,.12); }
+.squeeze-title { font: 600 18px var(--bold); margin: 0 0 8px; }
+.squeeze-text { margin: 0 0 16px; font-size: 16px; line-height: 1.45; }
+.squeeze-cancel { margin-top: 14px; }
+.request-note { margin: 6px 0 0; font-size: 15px; color: var(--muted); text-align: center; }
 
 /* ---------- confirm ---------- */
 .confirm-card {

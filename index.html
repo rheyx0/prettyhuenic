@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Pinyon+Script&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=202612271405">
+<link rel="stylesheet" href="assets/css/site.css?v=202612271542">
 
 <script>
   // Old email links (?approve=ID / ?reject=ID) now open the admin page.
@@ -240,6 +240,7 @@
     </div>
 
     <h3 class="mini-title">SELECT DATE &amp; TIME</h3>
+    <div id="slotPicker">
     <div class="calendar-card">
       <div class="cal-header">
         <button type="button" id="prevMonth" aria-label="Previous month">‹</button>
@@ -252,6 +253,22 @@
 
     <p class="date-label" id="dateLabel" hidden></p>
     <div class="slots" id="slotsWrap"></div>
+    <p class="squeeze-link">None of these times work? <button class="link-btn" id="squeezeOpen" type="button">Request a squeeze-in →</button></p>
+    </div>
+
+    <div class="squeeze-card" id="squeezeCard" hidden>
+      <h4 class="squeeze-title">Request a squeeze-in</h4>
+      <p class="squeeze-text">Tell us the day and time you'd like. Squeeze-ins have a <strong>₱500 down payment</strong>. We'll confirm your time, suggest a new one, or refund you.</p>
+      <div class="form-grid">
+        <label class="field">Preferred date
+          <input type="date" id="sqDate">
+        </label>
+        <label class="field">Preferred time
+          <input type="time" id="sqTime" step="900">
+        </label>
+      </div>
+      <button class="link-btn squeeze-cancel" id="squeezeCancel" type="button">← Back to the open times</button>
+    </div>
 
     <p class="form-error" id="detailsError" aria-live="polite"></p>
     <div class="step-actions">
@@ -273,6 +290,7 @@
       <div class="qr-wrap"><img id="qrImage" src="" alt=""></div>
       <p class="account-name" id="accountName"></p>
       <p class="downpayment" id="downPaymentText"></p>
+      <p class="request-note" id="requestNote" hidden>This is a squeeze-in request. We'll confirm your time, suggest a new one, or refund your down payment.</p>
       <p class="pay-note">Send the down payment using the QR code above, then upload a screenshot of your receipt.</p>
 
       <div class="upload">
@@ -299,7 +317,7 @@
     <div class="done-check" aria-hidden="true">✓</div>
     <h2 class="script-title">Thank you!</h2>
     <p id="doneText">Your booking request has been submitted.</p>
-    <p>We'll review your payment and send you a confirmation message once your booking is confirmed.</p>
+    <p id="doneNote">We'll review your payment and send you a confirmation message once your booking is confirmed.</p>
     <div class="step-actions center">
       <a class="btn" href="#home" id="doneBtn">DONE</a>
     </div>
@@ -310,7 +328,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
-<script src="assets/js/config.js?v=202612271405"></script>
-<script src="assets/js/booking.js?v=202612271405"></script>
+<script src="assets/js/config.js?v=202612271542"></script>
+<script src="assets/js/booking.js?v=202612271542"></script>
 </body>
 </html>

@@ -40,3 +40,16 @@ This branch (`redesign-admin`) contains:
 - **Email.** The EmailJS template keeps working. Old Approve/Reject links in emails redirect to the admin page, which asks the client to log in. Optionally, change the template's links to `{{admin_url}}` and its subject to something like "New booking".
 - **Fonts.** The headings ("What is Russian Manicure?", "Services", "Before you Book", "Welcome!", etc.) are images rendered straight from the Canva design. They use the exact Canva fonts, which are paid fonts that can't be hosted as web fonts. To change a heading's wording, re-export it from Canva. Body text uses Glacial Indifference (a free font, also from the design). "Pretty Huenic" uses TAN Pearl, which is self-hosted.
 - **Notifications.** Only the client gets an email for a new booking; customers don't get one.
+
+## Squeeze-in requests
+
+If none of the open times work, a customer can tap **Request a squeeze-in** on the date & time step, pick any date and time, and pay the ₱500 down payment.
+
+- The request shows on the admin page with a purple **Squeeze-in request** tag.
+- **Accept** confirms it at the time they asked for.
+- **Decline** asks what to do instead:
+  - **Reschedule**: pick a new date and time; the booking is confirmed at the new time (the card keeps the time they first asked for).
+  - **Refund**: the request is declined and marked "₱500 to refund". After sending the money, tap **Mark as refunded**.
+- A customer can't request a time inside a slot that's still open; they're told to book that slot instead.
+- Database: `supabase/migrations/003_squeeze_requests.sql` (applied).
+

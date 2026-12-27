@@ -23,6 +23,7 @@
     firstName: '', lastName: '', instagram: '', email: '',
     date: null,           // 'YYYY-MM-DD'
     slot: null,           // { start, end, squeeze }
+    request: null,        // squeeze-in request instead of a slot: { date, start }
     payment: C.paymentMethods[0].id,
     done: null,           // { firstName, dateText, timeText } after submit
   });
@@ -34,7 +35,7 @@
   // Preview mode (?preview in the URL): sample details so every step can be
   // viewed directly. Nothing is saved and bookings can't be submitted.
   const PREVIEW = new URLSearchParams(location.search).has('preview');
-  const sampleDone = () => ({ firstName: 'Sample', when: `${dateText(state.date)}, ${PH.time12(state.slot.start)}` });
+  const sampleDone = () => ({ firstName: 'Sample', when: whenText(picked()), request: !!state.request });
   if (PREVIEW) {
     state = Object.assign(fresh(), {
       service: C.services[0].id, servicesDecided: true, addonDecided: true, design: C.designTiers[0].id, designDecided: true, agreed: true,
@@ -75,11 +76,37 @@
     const d = PH.parseYmd(ymd);
     return `${PH.DOW_FULL[d.getDay()]}, ${PH.MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}`;
   }
-  const downPayment = () => (state.slot && state.slot.squeeze ? C.downPayment.squeeze : C.downPayment.regular);
+  // The time the customer chose: an open slot, or a squeeze-in request.
+  function picked() {
+    if (state.request) {
+      return state.request.date && state.request.start
+        ? { date: state.request.date, start: state.request.start, squeeze: true, request: true } : null;
+    }
+    if (state.date && state.slot) return { date: state.date, start: state.slot.start, end: state.slot.end, squeeze: state.slot.squeeze, request: false };
+    return null;
+  }
+  const whenText = (p) => (p ? `${dateText(p.date)}, ${PH.time12(p.start)}` : '');
+  const downPayment = () => { const p = picked(); return p && p.squeeze ? C.downPayment.squeeze : C.downPayment.regular; };
+  const REQUEST_DAYS = 92;
+
+  // Why a squeeze-in request can't be sent yet ('' if it can, 'incomplete' if unfinished).
+  function requestProblem() {
+    const r = state.request;
+    if (!r || !r.date || !r.start) return 'incomplete';
+    const at = new Date(`${r.date}T${r.start}`);
+    if (Number.isNaN(at.getTime())) return 'Please check the date and time.';
+    if (at <= new Date()) return 'Please choose a date and time in the future.';
+    if (r.date > PH.ymd(new Date(Date.now() + REQUEST_DAYS * 864e5))) return 'Please choose a date within the next 3 months.';
+    const month = monthCache[r.date.slice(0, 7)];
+    const open = month && (month.slots[r.date] || []).find((s) => !s.taken && r.start >= s.start && r.start < s.end);
+    if (open) return `The ${PH.time12(open.start)} slot is open that day. Go back to the open times and pick it there.`;
+    return '';
+  }
 
   function detailsValid() {
     const emailOk = !state.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email);
-    return state.firstName.trim() && state.lastName.trim() && state.instagram.trim() && emailOk && state.date && state.slot;
+    const whenOk = state.request ? requestProblem() === '' : !!(state.date && state.slot);
+    return state.firstName.trim() && state.lastName.trim() && state.instagram.trim() && emailOk && whenOk;
   }
 
   // Which step is the furthest the customer may open right now?
@@ -393,8 +420,49 @@
   function updateDetailsButton() {
     $('detailsNext').disabled = !detailsValid();
     const emailBad = state.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email);
-    $('detailsError').textContent = emailBad ? 'Please check your email address.' : '';
+    const reqErr = state.request ? requestProblem() : '';
+    $('detailsError').textContent = emailBad ? 'Please check your email address.'
+      : (reqErr && reqErr !== 'incomplete' ? reqErr : '');
   }
+
+  // ---------- squeeze-in request ----------
+  function renderRequest() {
+    const on = !!state.request;
+    $('slotPicker').hidden = on;
+    $('squeezeCard').hidden = !on;
+    if (!on) return;
+    $('sqDate').min = PH.ymd(new Date());
+    $('sqDate').max = PH.ymd(new Date(Date.now() + REQUEST_DAYS * 864e5));
+    $('sqDate').value = state.request.date || '';
+    $('sqTime').value = state.request.start || '';
+  }
+  $('squeezeOpen').addEventListener('click', () => {
+    state.request = { date: state.date || '', start: '' };
+    save();
+    renderRequest();
+    updateDetailsButton();
+    $('sqDate').focus();
+  });
+  $('squeezeCancel').addEventListener('click', () => {
+    state.request = null;
+    save();
+    renderRequest();
+    updateDetailsButton();
+  });
+  ['sqDate', 'sqTime'].forEach((id) => {
+    $(id).addEventListener('input', async () => {
+      if (!state.request) return;
+      state.request = { date: $('sqDate').value, start: $('sqTime').value };
+      save();
+      updateDetailsButton();
+      // Load that month's open times so we can point out a time that's already open.
+      const d = state.request.date && PH.parseYmd(state.request.date);
+      if (d && !monthCache[state.request.date.slice(0, 7)]) {
+        await loadMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+        updateDetailsButton();
+      }
+    });
+  });
 
   function renderDetails() {
     Object.entries(fields).forEach(([key, id]) => { $(id).value = state[key]; });
@@ -403,6 +471,7 @@
       const m = new Date(d.getFullYear(), d.getMonth(), 1);
       if (m >= firstMonth && m <= lastMonth) viewMonth = m;
     }
+    renderRequest();
     updateDetailsButton();
     renderCalendar();
   }
@@ -424,14 +493,15 @@
       ['Name', `${state.firstName.trim()} ${state.lastName.trim()}`],
       ['Instagram', state.instagram.trim()],
       state.email.trim() ? ['Email', state.email.trim()] : null,
-      ['Date', dateText(state.date)],
-      ['Time', PH.time12(state.slot.start)],
+      ['Date', dateText(picked().date)],
+      ['Time', PH.time12(picked().start) + (state.request ? ' (requested)' : '')],
       ['Service', serviceText()],
       ['Design', tier ? tier.label : 'None'],
     ].filter(Boolean);
     $('summaryList').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${PH.escape(v)}</dd>`).join('');
     $('summaryTotal').textContent = totalText();
-    $('downPaymentText').textContent = `${PH.peso(downPayment())} DOWN PAYMENT${state.slot.squeeze ? ' (squeeze-in)' : ''}`;
+    $('downPaymentText').textContent = `${PH.peso(downPayment())} DOWN PAYMENT${picked().squeeze ? ' (squeeze-in)' : ''}`;
+    $('requestNote').hidden = !state.request;
     renderPayTabs();
     showReceipt();
     $('confirmError').textContent = '';
@@ -501,7 +571,8 @@
       // 1. Upload the receipt
       const ext = (receiptFile.name.split('.').pop() || 'jpg').toLowerCase();
       const safeExt = /^[a-z0-9]{1,5}$/.test(ext) ? ext : 'jpg';
-      const path = `${state.date}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
+      const when = picked();
+      const path = `${when.date}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
       const up = await db.storage.from('receipts').upload(path, receiptFile, {
         cacheControl: '3600', upsert: false, contentType: receiptFile.type || 'application/octet-stream',
       });
@@ -512,9 +583,9 @@
       btn.textContent = 'SUBMITTING…';
       const s = findService(state.service);
       const tier = findTier(state.design);
-      const { data, error } = await db.rpc('create_booking', {
-        p_date: state.date,
-        p_start: state.slot.start,
+      const { data, error } = await db.rpc(when.request ? 'create_squeeze_request' : 'create_booking', {
+        p_date: when.date,
+        p_start: when.start,
         p_first_name: state.firstName.trim(),
         p_last_name: state.lastName.trim(),
         p_instagram: state.instagram.trim(),
@@ -536,8 +607,10 @@
           client_name: `${state.firstName.trim()} ${state.lastName.trim()}`,
           instagram: state.instagram.trim() || 'None',
           email: state.email.trim() || 'None',
-          booking_date: dateText(state.date),
-          booking_time: row ? row.time_label : PH.slotLabel(state.slot.start, state.slot.end),
+          booking_date: dateText(when.date),
+          booking_time: when.request
+            ? `SQUEEZE-IN REQUEST: ${PH.time12(when.start)} (please accept, reschedule or refund)`
+            : (row ? row.time_label : PH.slotLabel(when.start, when.end)),
           service: serviceText(),
           additional: chosenAddons().map((a) => a.label).join(', ') || 'None',
           design: tier ? tier.label : 'None',
@@ -553,7 +626,8 @@
 
       state.done = {
         firstName: state.firstName.trim(),
-        when: `${dateText(state.date)}, ${PH.time12(state.slot.start)}`,
+        when: whenText(when),
+        request: when.request,
       };
       receiptFile = null;
       Object.keys(monthCache).forEach((k) => delete monthCache[k]);
@@ -562,9 +636,9 @@
     } catch (e) {
       const msg = PH.errorText(e);
       err.textContent = `Booking failed: ${msg}`;
-      if (/no longer available|just booked/i.test(msg)) {
+      if (/no longer available|just booked|already open|already taken|in the future|next 3 months/i.test(msg)) {
         Object.keys(monthCache).forEach((k) => delete monthCache[k]);
-        state.slot = null;
+        if (!state.request) state.slot = null;
         save();
         err.innerHTML = `${PH.escape(msg)} <a href="#details">Pick another time</a>`;
       }
@@ -577,7 +651,10 @@
   // ---------- done ----------
   function renderDone() {
     const d = state.done || {};
-    $('doneText').innerHTML = `Thank you${d.firstName ? ', <strong>' + PH.escape(d.firstName) + '</strong>' : ''}! Your booking request for <strong>${PH.escape(d.when || '')}</strong> has been submitted.`;
+    $('doneText').innerHTML = `Thank you${d.firstName ? ', <strong>' + PH.escape(d.firstName) + '</strong>' : ''}! Your ${d.request ? 'squeeze-in request' : 'booking request'} for <strong>${PH.escape(d.when || '')}</strong> has been submitted.`;
+    $('doneNote').textContent = d.request
+      ? "We'll check if we can fit you in and message you to confirm, suggest a new time, or refund your down payment."
+      : "We'll review your payment and send you a confirmation message once your booking is confirmed.";
   }
 
   if (PREVIEW) {
