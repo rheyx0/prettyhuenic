@@ -48,7 +48,7 @@
         <p>Hi, I'm Erin, a certified Russian manicurist based in Davao City.</p>
         <p>I specialize in moodboard-inspired nail designs that are creative, unique, and tailored to your style. I love creating sets that help bring your ideas to life. Every set is made with creativity, precision, and attention to detail.</p>
         <p>I can't wait to create a set that's uniquely yours!</p>
-        <a class="btn-outline" href="#services">Book Now <span aria-hidden="true">→</span></a>
+        <a class="btn-outline" href="#policies">Book Now <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -77,7 +77,7 @@
     </div>
 
     <div class="step-actions">
-      <a class="btn" href="#services">NEXT</a>
+      <a class="btn" href="#policies">NEXT</a>
     </div>
   </section>
 
@@ -103,46 +103,12 @@
   </section>
 </main>
 
-<!-- =================== STEP: SERVICES =================== -->
-<main id="step-services" class="step" data-step="services" hidden>
-  <section class="wrap section">
-    <a class="back" href="#home">← Back</a>
-    <h2 class="t-title"><img class="t-img" src="assets/img/title-services.webp" width="272" height="47" alt="Services"></h2>
-    <div class="divider" aria-hidden="true"><span>✦</span></div>
-    <p class="subtitle">All services include Russian Manicure</p>
-    <p class="hint">Choose your service. You can add Removal to any service.</p>
-
-    <div id="serviceList" class="service-list"></div>
-    <div id="smallServiceList" class="small-services"></div>
-
-    <div class="step-actions">
-      <button class="btn" id="servicesNext" type="button" disabled>NEXT</button>
-    </div>
-  </section>
-</main>
-
-<!-- =================== STEP: DESIGN =================== -->
-<main id="step-design" class="step" data-step="design" hidden>
-  <section class="wrap section">
-    <a class="back" href="#services">← Back</a>
-    <h2 class="t-title"><img class="t-img" src="assets/img/title-tiers.webp" width="379" height="47" alt="Design Tiers"></h2>
-    <div class="divider" aria-hidden="true"><span>✦</span></div>
-    <p class="hint">Pick a design tier, or skip if you only want the service.</p>
-
-    <div id="tierList" class="tier-list"></div>
-
-    <div class="step-actions">
-      <button class="btn" id="designNext" type="button">SKIP</button>
-    </div>
-  </section>
-</main>
-
 <!-- =================== STEP: POLICIES =================== -->
 <main id="step-policies" class="step" data-step="policies" hidden>
   <section class="policies">
     <img class="policies-bg" src="assets/img/before-bg.webp" alt="">
     <div class="wrap policies-inner">
-      <a class="back" href="#design">← Back</a>
+      <a class="back" href="#home">← Back</a>
       <h2 class="t-title"><img class="t-img" src="assets/img/title-before.webp" width="408" height="132" alt="Before you Book"></h2>
       <div class="divider left" aria-hidden="true"><span>✦</span></div>
 
@@ -198,10 +164,60 @@
   </section>
 </main>
 
+<!-- =================== STEP: SERVICES =================== -->
+<main id="step-services" class="step" data-step="services" hidden>
+  <section class="wrap section">
+    <a class="back" href="#policies">← Back</a>
+    <h2 class="t-title"><img class="t-img" src="assets/img/title-services.webp" width="272" height="47" alt="Services"></h2>
+    <div class="divider" aria-hidden="true"><span>✦</span></div>
+    <p class="subtitle">All services include Russian Manicure</p>
+    <p class="hint">Choose your service.</p>
+
+    <div id="serviceList" class="service-list"></div>
+    <div id="smallServiceList" class="small-services"></div>
+
+    <div class="step-actions">
+      <button class="btn" id="servicesNext" type="button" disabled>NEXT</button>
+    </div>
+  </section>
+</main>
+
+<!-- =================== STEP: ADD-ON =================== -->
+<main id="step-addon" class="step" data-step="addon" hidden>
+  <section class="wrap section">
+    <a class="back" href="#services">← Back</a>
+    <h2 class="t-title pearl-title"><span class="pearl">Add-on</span></h2>
+    <div class="divider" aria-hidden="true"><span>✦</span></div>
+    <p class="hint">Need your old set removed? Add it here, or skip.</p>
+
+    <div id="addonList" class="small-services"></div>
+
+    <div class="step-actions">
+      <button class="btn" id="addonNext" type="button">SKIP</button>
+    </div>
+  </section>
+</main>
+
+<!-- =================== STEP: DESIGN =================== -->
+<main id="step-design" class="step" data-step="design" hidden>
+  <section class="wrap section">
+    <a class="back" href="#addon">← Back</a>
+    <h2 class="t-title"><img class="t-img" src="assets/img/title-tiers.webp" width="379" height="47" alt="Design Tiers"></h2>
+    <div class="divider" aria-hidden="true"><span>✦</span></div>
+    <p class="hint">Pick a design tier, or skip if you only want the service.</p>
+
+    <div id="tierList" class="tier-list"></div>
+
+    <div class="step-actions">
+      <button class="btn" id="designNext" type="button">SKIP</button>
+    </div>
+  </section>
+</main>
+
 <!-- =================== STEP: DETAILS =================== -->
 <main id="step-details" class="step textured" data-step="details" hidden>
   <section class="wrap section narrow">
-    <a class="back" href="#policies">← Back</a>
+    <a class="back" href="#design">← Back</a>
     <h2 class="t-title"><img class="t-img" src="assets/img/title-booked.webp" width="580" height="132" alt="Let's Get your Nails Booked!"></h2>
 
     <h3 class="mini-title">YOUR DETAILS</h3>

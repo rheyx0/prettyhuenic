@@ -13,7 +13,7 @@ window.PH_CONFIG = {
 
   siteUrl: 'https://prettyhuenic.vercel.app',
 
-  // Main services: the customer picks ONE (or Removal on its own).
+  // Main services: the customer picks ONE.
   services: [
     {
       id: 'softgel',
@@ -46,7 +46,7 @@ window.PH_CONFIG = {
     },
   ],
 
-  // Removal can be added to any service, or booked on its own.
+  // Removal is an optional add-on (its own step after Services).
   removal: {
     id: 'removal',
     label: 'Removal',

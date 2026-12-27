@@ -100,6 +100,11 @@ p { margin: 0 0 14px; }
   filter: drop-shadow(0 4px 3px rgba(60, 40, 30, .22));
 }
 .t-welcome { margin-bottom: 12px; }
+.pearl-title { line-height: 1; margin-bottom: 0; }
+.pearl-title .pearl {
+  font-size: clamp(44px, 7vw, 64px); color: var(--title);
+  text-shadow: 0 4px 3px rgba(60, 40, 30, .22);
+}
 .t-welcome .t-img { margin: 0 auto; filter: none; }
 .pearl {
   font-family: 'TAN Pearl', serif; text-transform: uppercase; font-weight: 400;

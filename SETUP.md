@@ -2,7 +2,7 @@
 
 This branch (`redesign-admin`) contains:
 
-- `index.html`: the new booking flow. Home → Services → Design tiers → Before you Book → Details → Confirm & Pay → Done.
+- `index.html`: the new booking flow. Home → Before you Book → Services → Add-on (Removal, can skip) → Design tiers (can skip) → Details → Confirm & Pay → Done.
 - `admin.html`: the client's admin page. It has three tabs: bookings (approve/reject), a schedule calendar, and weekly hours.
 - `supabase/migrations/001_schedule_and_admin.sql`: the new tables and functions. It only adds things, so it's safe to run while the old site is still live.
 - `supabase/migrations/002_lockdown.sql`: removes public access to the `bookings` table. Run it **only after** the new site is live.

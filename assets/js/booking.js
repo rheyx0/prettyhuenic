@@ -1,5 +1,5 @@
 // Pretty Huenic — customer booking flow.
-// Steps: home → services → design → policies → details → confirm → done
+// Steps: home → policies → services → addon → design → details → confirm → done
 (function () {
   'use strict';
 
@@ -8,13 +8,14 @@
   const db = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
   try { window.emailjs && emailjs.init({ publicKey: C.emailjs.publicKey }); } catch (e) { /* email is optional */ }
 
-  const STEPS = ['home', 'services', 'design', 'policies', 'details', 'confirm', 'done'];
+  const STEPS = ['home', 'policies', 'services', 'addon', 'design', 'details', 'confirm', 'done'];
 
   // ---------- state (kept for this browser tab so a refresh doesn't lose it) ----------
-  const STORE_KEY = 'ph-booking-v1';
+  const STORE_KEY = 'ph-booking-v2';
   const fresh = () => ({
     service: null,        // service id
     removal: false,
+    addonDecided: false,  // pressed SKIP or NEXT on the add-on step
     design: null,         // tier id
     designDecided: false, // pressed SKIP or NEXT
     agreed: false,
@@ -78,9 +79,10 @@
   // Which step is the furthest the customer may open right now?
   function furthestAllowed() {
     if (state.done) return 'done';
-    if (!(state.service || state.removal)) return 'services';
-    if (!state.designDecided) return 'design';
     if (!state.agreed) return 'policies';
+    if (!state.service) return 'services';
+    if (!state.addonDecided) return 'addon';
+    if (!state.designDecided) return 'design';
     if (!detailsValid()) return 'details';
     return 'confirm';
   }
@@ -107,7 +109,7 @@
     }
     document.querySelectorAll('.step').forEach((el) => { el.hidden = el.dataset.step !== step; });
     window.scrollTo(0, 0);
-    const fns = { services: renderServices, design: renderDesign, policies: renderPolicies, details: renderDetails, confirm: renderConfirm, done: renderDone };
+    const fns = { services: renderServices, addon: renderAddon, design: renderDesign, policies: renderPolicies, details: renderDetails, confirm: renderConfirm, done: renderDone };
     if (fns[step]) fns[step]();
   }
   window.addEventListener('hashchange', render);
@@ -145,27 +147,40 @@
       (s.small ? small : big).appendChild(btn);
     });
 
+
+    const chosen = !!state.service;
+    $('step-services').classList.toggle('has-choice', chosen);
+    $('servicesNext').disabled = !chosen;
+  }
+  $('servicesNext').addEventListener('click', () => go('addon'));
+
+  // ---------- add-on (optional) ----------
+  function renderAddon() {
+    const list = $('addonList');
+    list.innerHTML = '';
     const r = C.removal;
     const rb = document.createElement('button');
     rb.type = 'button';
     rb.className = 'small-card choosable' + (state.removal ? ' selected' : '');
     rb.setAttribute('aria-pressed', state.removal ? 'true' : 'false');
     rb.innerHTML = `<span class="check" aria-hidden="true">✓</span>
-      <p class="svc-name">${PH.escape(r.label)} <span class="addon-tag">add-on</span></p>
+      <p class="svc-name">${PH.escape(r.label)}</p>
       <p class="svc-desc">${PH.escape(r.desc)}</p>
       <span class="svc-price">${PH.peso(r.priceMin)}–${PH.peso(r.priceMax)}</span>`;
     rb.addEventListener('click', () => {
       state.removal = !state.removal;
       save();
-      renderServices();
+      renderAddon();
     });
-    small.appendChild(rb);
-
-    const chosen = !!(state.service || state.removal);
-    $('step-services').classList.toggle('has-choice', chosen);
-    $('servicesNext').disabled = !chosen;
+    list.appendChild(rb);
+    $('step-addon').classList.toggle('has-choice', state.removal);
+    $('addonNext').textContent = state.removal ? 'NEXT' : 'SKIP';
   }
-  $('servicesNext').addEventListener('click', () => go('design'));
+  $('addonNext').addEventListener('click', () => {
+    state.addonDecided = true;
+    save();
+    go('design');
+  });
 
   // ---------- design tiers ----------
   function renderDesign() {
@@ -198,7 +213,7 @@
   $('designNext').addEventListener('click', () => {
     state.designDecided = true;
     save();
-    go('policies');
+    go('details');
   });
 
   // ---------- policies ----------
@@ -211,7 +226,7 @@
     save();
     $('policiesNext').disabled = !state.agreed;
   });
-  $('policiesNext').addEventListener('click', () => go('details'));
+  $('policiesNext').addEventListener('click', () => go('services'));
 
   // ---------- details: form + calendar ----------
   const fields = { firstName: 'firstName', lastName: 'lastName', instagram: 'igUsername', email: 'email' };
