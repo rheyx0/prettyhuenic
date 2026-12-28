@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Pinyon+Script&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/admin.css?v=202612280800">
+<link rel="stylesheet" href="assets/css/admin.css?v=202612280804">
 </head>
 <body>
 
@@ -50,9 +50,13 @@
     </nav>
     <div class="account">
       <button type="button" class="account-toggle" id="accountBtn" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" aria-controls="accountMenu">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.8 19.5c1.3-3.3 4-4.9 7.2-4.9s5.9 1.6 7.2 4.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <img class="avatar-img" id="avatarImg" alt="" hidden>
+        <svg id="avatarIcon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.8 19.5c1.3-3.3 4-4.9 7.2-4.9s5.9 1.6 7.2 4.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </button>
       <div class="account-menu" id="accountMenu">
+        <button type="button" class="link-btn" id="avatarBtn">Change profile picture</button>
+        <button type="button" class="link-btn" id="avatarRemoveBtn" hidden>Remove profile picture</button>
+        <input type="file" id="avatarFile" accept="image/*" hidden>
         <button type="button" class="link-btn" id="pwBtn">Change password</button>
         <button type="button" class="link-btn" id="logoutBtn">Log out</button>
       </div>
@@ -145,7 +149,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="assets/js/config.js?v=202612280800"></script>
-<script src="assets/js/admin.js?v=202612280800"></script>
+<script src="assets/js/config.js?v=202612280804"></script>
+<script src="assets/js/admin.js?v=202612280804"></script>
 </body>
 </html>

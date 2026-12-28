@@ -113,7 +113,83 @@
     loadBookings();
     if (focusId) loadFocus();
     startLive();
+    loadAvatar();
   }
+
+  // ---------- profile picture (just for fun) ----------
+  // Saved in the public "avatars" bucket under the admin's own folder; the
+  // link is kept on her login (user metadata), so it follows her to any device.
+  function showAvatar(url) {
+    const img = $('avatarImg');
+    img.hidden = !url;
+    $('avatarIcon').style.display = url ? 'none' : '';
+    $('avatarRemoveBtn').hidden = !url;
+    $('avatarBtn').textContent = url ? 'Change profile picture' : 'Add profile picture';
+    if (url) img.src = url; else img.removeAttribute('src');
+  }
+  async function loadAvatar() {
+    const { data } = await db.auth.getUser();
+    const u = data && data.user;
+    showAvatar(u && u.user_metadata ? u.user_metadata.avatar_url || null : null);
+  }
+  // Crop to a centered square and shrink to 256 px, so phone photos upload fast.
+  function squareImage(file, size = 256) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => {
+        const side = Math.min(im.naturalWidth, im.naturalHeight);
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not read that picture.'))), 'image/jpeg', 0.88);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file isn\'t a picture we can use. Try a JPG or PNG.')); };
+      im.src = url;
+    });
+  }
+  async function clearAvatarFiles(uid, keep) {
+    const { data } = await db.storage.from('avatars').list(uid);
+    const old = (data || []).map((f) => `${uid}/${f.name}`).filter((p) => p !== keep);
+    if (old.length) await db.storage.from('avatars').remove(old);
+  }
+  $('avatarBtn').addEventListener('click', () => { $('avatarFile').value = ''; $('avatarFile').click(); });
+  $('avatarFile').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type)) return toast('Please choose a picture.', true);
+    try {
+      toast('Uploading your picture…');
+      const blob = await squareImage(file);
+      const { data: ud } = await db.auth.getUser();
+      const uid = ud && ud.user && ud.user.id;
+      if (!uid) return showLogin('Please log in again.');
+      const path = `${uid}/avatar-${Date.now()}.jpg`;
+      const up = await db.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+      if (up.error) throw up.error;
+      const url = db.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+      const { error } = await db.auth.updateUser({ data: { avatar_url: url } });
+      if (error) throw error;
+      showAvatar(url);
+      clearAvatarFiles(uid, path);
+      toast('Looking good! ✨');
+    } catch (err) { fail(err); }
+  });
+  $('avatarRemoveBtn').addEventListener('click', async () => {
+    if (!(await confirmBox('Your picture will be removed and the plain icon will come back.', { title: 'Remove profile picture?', yes: 'Yes, remove', danger: true }))) return;
+    try {
+      const { data: ud } = await db.auth.getUser();
+      const uid = ud && ud.user && ud.user.id;
+      const { error } = await db.auth.updateUser({ data: { avatar_url: null } });
+      if (error) throw error;
+      showAvatar(null);
+      if (uid) clearAvatarFiles(uid, null);
+      toast('Profile picture removed.');
+    } catch (err) { fail(err); }
+  });
 
   // ---------- live updates ----------
   // The database sends a tiny "bookings changed" signal (no customer details,
@@ -236,6 +312,7 @@
 
   $('logoutBtn').addEventListener('click', async () => {
     stopLive();
+    showAvatar(null);
     await db.auth.signOut();
     showLogin('You are logged out.');
   });
