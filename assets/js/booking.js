@@ -102,6 +102,7 @@
     if (at <= new Date()) return 'Please choose a date and time in the future.';
     if (r.date > PH.ymd(new Date(Date.now() + REQUEST_DAYS * 864e5))) return 'Please choose a date within the next 3 months.';
     const month = monthCache[r.date.slice(0, 7)];
+    if (month && !month.error && !(month.slots[r.date] || []).length) return 'Sorry, we\'re closed that day. Please pick another date.';
     const open = month && (month.slots[r.date] || []).find((s) => !s.taken && r.start >= s.start && r.start < s.end);
     if (open) return `The ${PH.time12(open.start)} slot is open that day. Go back to the open times and pick it there.`;
     return '';
@@ -340,8 +341,8 @@
     if (month.error) {
       $('calStatus').textContent = "Couldn't load open dates. Check your connection and try again.";
     } else {
-      const anyOpen = Object.values(month.slots).some((list) => list.some((s) => !s.taken));
-      $('calStatus').textContent = anyOpen ? '' : 'No open dates this month.';
+      const anyOpen = Object.values(month.slots).some((list) => (state.request ? list.length > 0 : list.some((s) => !s.taken)));
+      $('calStatus').textContent = anyOpen ? '' : (state.request ? 'We\'re closed all of this month.' : 'No open dates this month.');
     }
     renderSlots();
   }
@@ -359,19 +360,31 @@
     const m = viewMonth.getMonth();
     for (let i = 0; i < new Date(y, m, 1).getDay(); i++) grid.appendChild(document.createElement('div'));
     const days = new Date(y, m + 1, 0).getDate();
-    const todayKey = PH.ymd(today);
+    // Normal booking: days with a free slot. Squeeze-in request: any day she
+    // works (fully booked days included), so closed days stay greyed out.
+    const req = !!state.request;
+    const lastRequestDay = PH.ymd(new Date(Date.now() + REQUEST_DAYS * 864e5));
+    const chosen = req ? state.request.date : state.date;
     for (let day = 1; day <= days; day++) {
       const key = PH.ymd(new Date(y, m, day));
       const list = month.slots[key] || [];
-      const open = list.some((s) => !s.taken);
+      const open = req ? list.length > 0 && key <= lastRequestDay : list.some((s) => !s.taken);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cal-day' + (state.date === key ? ' selected' : '') + (key === todayKey ? ' today' : '');
+      btn.className = 'cal-day' + (chosen === key ? ' selected' : '');
       btn.textContent = day;
       btn.disabled = loading || !open;
-      btn.setAttribute('aria-label', `${PH.MONTHS[m]} ${day}${open ? '' : ', not available'}`);
+      btn.setAttribute('aria-label', `${PH.MONTHS[m]} ${day}${open ? '' : req ? ', closed' : ', not available'}`);
       if (open) {
         btn.addEventListener('click', () => {
+          if (state.request) {
+            state.request = { date: key, start: state.request.start || '' };
+            save();
+            drawGrid(month, false);
+            renderRequest();
+            updateDetailsButton();
+            return;
+          }
           if (state.date !== key) { state.date = key; state.slot = null; }
           save();
           drawGrid(month, false);
@@ -433,45 +446,45 @@
   function renderRequest() {
     const on = !!state.request;
     $('slotPicker').hidden = on;
+    $('squeezeIntro').hidden = !on;
     $('squeezeCard').hidden = !on;
     if (!on) return;
-    $('sqDate').min = PH.ymd(new Date());
-    $('sqDate').max = PH.ymd(new Date(Date.now() + REQUEST_DAYS * 864e5));
-    $('sqDate').value = state.request.date || '';
+    $('sqDateLabel').textContent = state.request.date ? dateText(state.request.date) : 'Pick a day on the calendar';
+    $('sqDateLabel').classList.toggle('placeholder', !state.request.date);
     $('sqTime').value = state.request.start || '';
   }
+  // A day only counts if she works it (it has slots, booked or not).
+  function worksOn(ymd) {
+    const month = ymd && monthCache[ymd.slice(0, 7)];
+    return !!(month && (month.slots[ymd] || []).length);
+  }
   $('squeezeOpen').addEventListener('click', () => {
-    state.request = { date: state.date || '', start: '' };
+    state.request = { date: worksOn(state.date) ? state.date : '', start: '' };
     save();
     renderRequest();
     updateDetailsButton();
-    $('sqDate').focus();
+    renderCalendar();
+    $('squeezeIntro').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('squeezeCancel').addEventListener('click', () => {
     state.request = null;
     save();
     renderRequest();
     updateDetailsButton();
+    renderCalendar();
   });
-  ['sqDate', 'sqTime'].forEach((id) => {
-    $(id).addEventListener('input', async () => {
-      if (!state.request) return;
-      state.request = { date: $('sqDate').value, start: $('sqTime').value };
-      save();
-      updateDetailsButton();
-      // Load that month's open times so we can point out a time that's already open.
-      const d = state.request.date && PH.parseYmd(state.request.date);
-      if (d && !monthCache[state.request.date.slice(0, 7)]) {
-        await loadMonth(new Date(d.getFullYear(), d.getMonth(), 1));
-        updateDetailsButton();
-      }
-    });
+  $('sqTime').addEventListener('input', () => {
+    if (!state.request) return;
+    state.request = { date: state.request.date || '', start: $('sqTime').value };
+    save();
+    updateDetailsButton();
   });
 
   function renderDetails() {
     Object.entries(fields).forEach(([key, id]) => { $(id).value = state[key]; });
-    if (state.date) {
-      const d = PH.parseYmd(state.date);
+    const shownDate = (state.request && state.request.date) || state.date;
+    if (shownDate) {
+      const d = PH.parseYmd(shownDate);
       const m = new Date(d.getFullYear(), d.getMonth(), 1);
       if (m >= firstMonth && m <= lastMonth) viewMonth = m;
     }
@@ -640,7 +653,7 @@
     } catch (e) {
       const msg = PH.errorText(e);
       err.textContent = `Booking failed: ${msg}`;
-      if (/no longer available|just booked|already open|already taken|in the future|next 3 months/i.test(msg)) {
+      if (/no longer available|just booked|already open|already taken|in the future|next 3 months|closed that day/i.test(msg)) {
         Object.keys(monthCache).forEach((k) => delete monthCache[k]);
         if (!state.request) state.slot = null;
         save();

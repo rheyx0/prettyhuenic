@@ -63,6 +63,11 @@ begin
 
   perform pg_advisory_xact_lock(hashtext(p_date::text || ' ' || p_start::text));
 
+  -- Only on days she works (any slots, booked or not). Closed days are refused.
+  if not exists (select 1 from public.get_available_slots(p_date, p_date)) then
+    raise exception 'Sorry, the studio is closed that day. Please pick another date.';
+  end if;
+
   -- A time inside an open regular slot should just be booked as that slot.
   if exists (
     select 1 from public.get_available_slots(p_date, p_date) g

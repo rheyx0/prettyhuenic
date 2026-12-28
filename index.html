@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Pinyon+Script&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=202612280804">
+<link rel="stylesheet" href="assets/css/site.css?v=202612280809">
 
 <script>
   // Old email links (?approve=ID / ?reject=ID) now open the admin page.
@@ -245,7 +245,11 @@
     </div>
 
     <h3 class="mini-title">SELECT DATE &amp; TIME</h3>
-    <div id="slotPicker">
+    <div class="squeeze-intro" id="squeezeIntro" hidden>
+      <h4 class="squeeze-title">Request a squeeze-in</h4>
+      <p class="squeeze-text">Pick the day you'd like, then the time. Greyed-out days are closed. Squeeze-ins have a <strong>₱500 down payment</strong>. We'll confirm your time, suggest a new one, or refund you.</p>
+    </div>
+
     <div class="calendar-card">
       <div class="cal-header">
         <button type="button" id="prevMonth" aria-label="Previous month">‹</button>
@@ -256,22 +260,17 @@
       <p class="cal-status" id="calStatus" aria-live="polite"></p>
     </div>
 
-    <p class="date-label" id="dateLabel" hidden></p>
-    <div class="slots" id="slotsWrap"></div>
-    <p class="squeeze-link">None of these times work? <button class="link-btn" id="squeezeOpen" type="button">Request a squeeze-in →</button></p>
+    <div id="slotPicker">
+      <p class="date-label" id="dateLabel" hidden></p>
+      <div class="slots" id="slotsWrap"></div>
+      <p class="squeeze-link">None of these times work? <button class="link-btn" id="squeezeOpen" type="button">Request a squeeze-in →</button></p>
     </div>
 
     <div class="squeeze-card" id="squeezeCard" hidden>
-      <h4 class="squeeze-title">Request a squeeze-in</h4>
-      <p class="squeeze-text">Tell us the day and time you'd like. Squeeze-ins have a <strong>₱500 down payment</strong>. We'll confirm your time, suggest a new one, or refund you.</p>
-      <div class="form-grid">
-        <label class="field">Preferred date
-          <input type="date" id="sqDate">
-        </label>
-        <label class="field">Preferred time
-          <input type="time" id="sqTime" step="900">
-        </label>
-      </div>
+      <p class="date-label" id="sqDateLabel">Pick a day on the calendar</p>
+      <label class="field sq-time-field">Preferred time
+        <input type="time" id="sqTime" step="900">
+      </label>
       <button class="link-btn squeeze-cancel" id="squeezeCancel" type="button">← Back to the open times</button>
     </div>
 
@@ -333,7 +332,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
-<script src="assets/js/config.js?v=202612280804"></script>
-<script src="assets/js/booking.js?v=202612280804"></script>
+<script src="assets/js/config.js?v=202612280809"></script>
+<script src="assets/js/booking.js?v=202612280809"></script>
 </body>
 </html>
