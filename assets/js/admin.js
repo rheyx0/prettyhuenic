@@ -112,7 +112,74 @@
     showTab('bookings');
     loadBookings();
     if (focusId) loadFocus();
+    startLive();
   }
+
+  // ---------- live updates ----------
+  // The database sends a tiny "bookings changed" signal (no customer details,
+  // admins only). We then reload what's on screen, but never while she's in
+  // the middle of something (a pop-up, a Reject panel, or typing).
+  let liveChannel = null;
+  let liveDirty = false;
+  let liveNew = 0;
+  let liveTimer = null;
+
+  function busy() {
+    if (!$('confirmModal').hidden) return true;
+    if ([...document.querySelectorAll('.sq-panel')].some((p) => !p.hidden)) return true;
+    const a = document.activeElement;
+    return !!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox');
+  }
+  function currentTab() {
+    const t = document.querySelector('.tab.active');
+    return t ? t.dataset.tab : 'bookings';
+  }
+  function refreshNow() {
+    liveDirty = false;
+    const tab = currentTab();
+    if (tab === 'bookings') { loadBookings(); if (focusId) loadFocus(); } else refreshPendingBadge();
+    if (tab === 'schedule') loadSchedule();
+    if (liveNew) toast(liveNew === 1 ? 'New booking received.' : `${liveNew} new bookings received.`);
+    liveNew = 0;
+  }
+  function scheduleRefresh() {
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function tryRefresh() {
+      if (!liveDirty) return;
+      if (document.hidden || busy()) { liveTimer = setTimeout(tryRefresh, 1500); return; }
+      refreshNow();
+    }, 600);
+  }
+  function setLive(on) {
+    const dot = $('liveDot');
+    if (!dot) return;
+    dot.classList.toggle('on', on);
+    dot.title = on ? 'Live: new bookings appear automatically' : 'Reconnecting…';
+  }
+  function startLive() {
+    if (liveChannel) return;
+    liveChannel = db.channel('admin-booking-changes')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'booking_changes' }, (msg) => {
+        if (msg.new && msg.new.op === 'INSERT') liveNew++;
+        liveDirty = true;
+        scheduleRefresh();
+      })
+      .subscribe((status) => {
+        setLive(status === 'SUBSCRIBED');
+        // After a dropped connection, catch up on anything missed.
+        if (status === 'SUBSCRIBED' && liveChannel.__wasDown) { liveDirty = true; scheduleRefresh(); }
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') liveChannel.__wasDown = true;
+      });
+  }
+  function stopLive() {
+    if (liveChannel) db.removeChannel(liveChannel);
+    liveChannel = null;
+    setLive(false);
+  }
+  // Phones pause background tabs: catch up when she comes back to the page.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && liveChannel) { liveDirty = true; scheduleRefresh(); }
+  });
 
   // ---------- account menu (phone) ----------
   const account = document.querySelector('.account');
@@ -168,6 +235,7 @@
   });
 
   $('logoutBtn').addEventListener('click', async () => {
+    stopLive();
     await db.auth.signOut();
     showLogin('You are logged out.');
   });

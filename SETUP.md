@@ -62,3 +62,7 @@ If none of the open times work, a customer can tap **Request a squeeze-in** on t
   - **Refund**: the time opens up and the card says "to refund". After sending the money, tap **Mark as refunded**.
   - **No refund**: the time opens up and the down payment is kept (e.g. payment never arrived, or the customer cancelled; the policy says it's non-refundable).
 
+## Live updates
+
+The admin page refreshes by itself when a booking comes in or changes (a green dot next to "Admin" means it's connected). It waits if she's in the middle of something (a pop-up, a Reject panel, or typing). Database: `supabase/migrations/004_live_updates.sql` (applied): a `booking_changes` signal table with no customer details that only admins can receive.
+
