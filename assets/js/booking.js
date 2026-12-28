@@ -5,7 +5,11 @@
 
   const C = window.PH_CONFIG;
   const $ = (id) => document.getElementById(id);
-  const db = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
+  // Always book as a regular visitor, even if the admin is logged in in this browser
+  // (receipt uploads are only allowed for visitors who aren't logged in).
+  const db = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'ph-booking-guest' },
+  });
   try { window.emailjs && emailjs.init({ publicKey: C.emailjs.publicKey }); } catch (e) { /* email is optional */ }
 
   const STEPS = ['home', 'policies', 'services', 'addon', 'design', 'details', 'confirm', 'done'];
