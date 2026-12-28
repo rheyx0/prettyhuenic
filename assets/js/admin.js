@@ -18,6 +18,47 @@
 
   // ---------- toast ----------
   let toastTimer;
+  // Styled replacement for the browser's OK/Cancel box. Resolves true or false.
+  function confirmBox(text, { title = 'Are you sure?', yes = 'Yes', danger = false } = {}) {
+    return new Promise((resolve) => {
+      const modal = $('confirmModal');
+      const yesBtn = $('confirmYes');
+      const noBtn = $('confirmNo');
+      const last = document.activeElement;
+      $('confirmTitle').textContent = title;
+      $('confirmText').textContent = text;
+      yesBtn.textContent = yes;
+      yesBtn.className = 'btn ' + (danger ? 'bad' : 'ok');
+      modal.hidden = false;
+      document.body.classList.add('modal-open');
+      yesBtn.focus();
+      const done = (answer) => {
+        modal.hidden = true;
+        document.body.classList.remove('modal-open');
+        yesBtn.removeEventListener('click', onYes);
+        noBtn.removeEventListener('click', onNo);
+        modal.removeEventListener('click', onBackdrop);
+        document.removeEventListener('keydown', onKey);
+        if (last && last.focus) last.focus();
+        resolve(answer);
+      };
+      const onYes = () => done(true);
+      const onNo = () => done(false);
+      const onBackdrop = (e) => { if (e.target === modal) done(false); };
+      const onKey = (e) => {
+        if (e.key === 'Escape') done(false);
+        if (e.key === 'Tab') { // keep focus inside the box
+          e.preventDefault();
+          (document.activeElement === yesBtn ? noBtn : yesBtn).focus();
+        }
+      };
+      yesBtn.addEventListener('click', onYes);
+      noBtn.addEventListener('click', onNo);
+      modal.addEventListener('click', onBackdrop);
+      document.addEventListener('keydown', onKey);
+    });
+  }
+
   function toast(msg, bad) {
     const t = $('toast');
     t.textContent = msg;
@@ -296,7 +337,7 @@
     const ask = refund
       ? `${verb} ${b.first_name}'s booking and refund ${dp}? The time slot will open up again.`
       : `${verb} ${b.first_name}'s booking without a refund? The ${dp} is kept and the time slot will open up again.`;
-    if (!window.confirm(ask)) return;
+    if (!(await confirmBox(ask, { title: refund ? 'Refund this booking?' : 'Close without a refund?', yes: refund ? `Yes, refund ${dp}` : 'Yes, no refund', danger: true }))) return;
     const patch = refund
       ? { status: 'rejected', refund_status: 'owed', decline_reason: `${verb}ed, down payment to be refunded` }
       : { status: 'rejected', refund_status: null, decline_reason: `${verb}ed, no refund` };
@@ -316,7 +357,7 @@
     if (clash && clash.length) return toast(`${clash[0].first_name} ${clash[0].last_name} already has that time.`, true);
     const was = whenText(b);
     const label = PH.time12(time);
-    if (!window.confirm(`Move ${b.first_name}'s booking to ${whenText({ booking_date: date, booking_time: label })} and confirm it?`)) return;
+    if (!(await confirmBox(`Move ${b.first_name}'s booking to ${whenText({ booking_date: date, booking_time: label })} and confirm it?`, { title: 'Reschedule booking?', yes: 'Yes, reschedule' }))) return;
     saveBooking(b, {
       booking_date: date, slot_start: time, booking_time: label,
       rescheduled_from: b.rescheduled_from || was, status: 'confirmed',
@@ -324,7 +365,7 @@
   }
 
   async function setStatus(b, status, ask) {
-    if (ask && !window.confirm(ask)) return;
+    if (ask && !(await confirmBox(ask, { title: status === 'confirmed' ? 'Accept this squeeze-in?' : 'Are you sure?', yes: status === 'confirmed' ? 'Yes, accept' : 'Yes' }))) return;
     if (status === 'confirmed' && b.slot_start) {
       const { data: clash } = await db.from('bookings')
         .select('id, first_name, last_name')
@@ -332,7 +373,7 @@
         .eq('slot_start', b.slot_start)
         .eq('status', 'confirmed')
         .neq('id', b.id);
-      if (clash && clash.length && !window.confirm(`${clash[0].first_name} ${clash[0].last_name} is already confirmed for this time. Approve anyway?`)) return;
+      if (clash && clash.length && !(await confirmBox(`${clash[0].first_name} ${clash[0].last_name} is already confirmed for this time. Approve anyway?`, { title: 'Time already taken', yes: 'Approve anyway', danger: true }))) return;
     }
     const { error } = await db.from('bookings').update({ status }).eq('id', b.id);
     if (error) return fail(error);
@@ -589,7 +630,7 @@
     const msg = booked
       ? `This day has ${booked} booking(s). Closing it stops new bookings, but the existing bookings stay. Close it?`
       : 'Close this day? Customers won\'t be able to book it.';
-    if (!window.confirm(msg)) return;
+    if (!(await confirmBox(msg, { title: 'Close this day?', yes: 'Yes, close it', danger: true }))) return;
     try {
       await ensureCustom(ymd, false);
       const { error } = await db.from('day_slots').delete().eq('slot_date', ymd);
@@ -600,7 +641,7 @@
   }
 
   async function resetDay(ymd) {
-    if (!window.confirm('Go back to your weekly hours for this date? Your changes to this date will be removed.')) return;
+    if (!(await confirmBox('Your changes to this date will be removed and it will use your normal weekly hours again.', { title: 'Reset this day?', yes: 'Yes, reset' }))) return;
     const { error } = await db.from('custom_days').delete().eq('day', ymd);
     if (error) return fail(error);
     customDays.delete(ymd);
@@ -644,7 +685,7 @@
           loadWeekly();
         });
         row.querySelector('.link-btn').addEventListener('click', async () => {
-          if (!window.confirm(`Remove ${PH.slotLabel(s.start_time, s.end_time)} from every ${PH.DOW_FULL[dow]}? Existing bookings stay.`)) return;
+          if (!(await confirmBox(`Remove ${PH.slotLabel(s.start_time, s.end_time)} from every ${PH.DOW_FULL[dow]}? Existing bookings stay.`, { title: 'Remove weekly slot?', yes: 'Yes, remove', danger: true }))) return;
           const { error } = await db.from('weekly_slots').delete().eq('id', s.id);
           if (error) return fail(error);
           toast('Removed.');

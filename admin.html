@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Pinyon+Script&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/admin.css?v=202612280736">
+<link rel="stylesheet" href="assets/css/admin.css?v=202612280740">
 </head>
 <body>
 
@@ -133,9 +133,19 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="modal-backdrop" id="confirmModal" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h3 class="modal-title" id="confirmTitle">Are you sure?</h3>
+    <p class="modal-text" id="confirmText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="confirmNo">Go back</button>
+      <button type="button" class="btn" id="confirmYes">Yes</button>
+    </div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="assets/js/config.js?v=202612280736"></script>
-<script src="assets/js/admin.js?v=202612280736"></script>
+<script src="assets/js/config.js?v=202612280740"></script>
+<script src="assets/js/admin.js?v=202612280740"></script>
 </body>
 </html>
