@@ -53,3 +53,12 @@ If none of the open times work, a customer can tap **Request a squeeze-in** on t
 - A customer can't request a time inside a slot that's still open; they're told to book that slot instead.
 - Database: `supabase/migrations/003_squeeze_requests.sql` (applied).
 
+## Rejecting, cancelling and rescheduling (all bookings)
+
+- Pending booking: **Approve** (or **Accept** for squeeze-ins), or **Reject** / **Decline**.
+- Confirmed booking: **Cancel or reschedule**.
+- Rejecting or cancelling asks what to do:
+  - **Reschedule**: move it to a new date and time; it stays confirmed and the down payment carries over. The card shows when it was first booked.
+  - **Refund**: the time opens up and the card says "to refund". After sending the money, tap **Mark as refunded**.
+  - **No refund**: the time opens up and the down payment is kept (e.g. payment never arrived, or the customer cancelled; the policy says it's non-refundable).
+

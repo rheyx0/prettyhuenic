@@ -173,13 +173,13 @@
       ['Down payment', b.down_payment != null ? `${PH.peso(b.down_payment)} via ${b.payment_method || '—'}` : (b.payment_method || '—')],
       ['Instagram', ig ? `<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>` : '—', true],
       b.email ? ['Email', `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`, true] : null,
-      b.rescheduled_from ? ['Asked for', b.rescheduled_from] : null,
+      b.rescheduled_from ? [squeeze ? 'Asked for' : 'First booked', b.rescheduled_from] : null,
       b.refund_status ? ['Refund', b.refund_status === 'refunded' ? `${PH.peso(b.down_payment || 0)} refunded` : `${PH.peso(b.down_payment || 0)} to refund`] : null,
     ].filter(Boolean);
 
     el.innerHTML = `
       <div>
-        ${squeeze ? `<p class="sq-tag">Squeeze-in request${b.rescheduled_from ? ' · rescheduled' : ''}</p>` : ''}
+        ${squeeze ? `<p class="sq-tag">Squeeze-in request${b.rescheduled_from ? ' · rescheduled' : ''}</p>` : (b.rescheduled_from ? '<p class="sq-tag re-tag">Rescheduled</p>' : '')}
         <p class="b-when">${esc(whenText(b))}<span class="status ${esc(b.status)}">${esc(b.status)}</span></p>
         <p class="b-name">${esc(b.first_name)} ${esc(b.last_name)}</p>
         <dl class="b-meta">${rows.map(([k, v, html]) => `<dt>${k}</dt><dd>${html ? v : esc(v)}</dd>`).join('')}</dl>
@@ -198,13 +198,8 @@
       btn.addEventListener('click', () => setStatus(b, status, ask));
       actions.appendChild(btn);
     };
-    if (squeeze && b.status === 'pending') {
-      squeezeActions(b, el, actions);
-    } else if (b.status === 'pending') {
-      add('Approve', 'ok', 'confirmed');
-      add('Reject', 'bad', 'rejected', `Reject ${b.first_name}'s booking? The time slot will open up again.`);
-    } else if (b.status === 'confirmed') {
-      add('Cancel booking', 'ghost', 'rejected', `Cancel ${b.first_name}'s confirmed booking? The time slot will open up again.`);
+    if (b.status === 'pending' || b.status === 'confirmed') {
+      decisionActions(b, el, actions);
     } else if (b.refund_status === 'owed') {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -218,8 +213,13 @@
     return el;
   }
 
-  // ---------- squeeze-in requests: Accept, or Decline → Reschedule / Refund ----------
-  function squeezeActions(b, el, actions) {
+  // ---------- Approve, or Reject/Cancel → Reschedule / Refund / No refund ----------
+  // Pending: Approve (Accept for squeeze-ins) or Reject (Decline).
+  // Confirmed: Cancel or reschedule.
+  function decisionActions(b, el, actions) {
+    const squeeze = b.request_type === 'squeeze';
+    const pending = b.status === 'pending';
+    const dp = PH.peso(b.down_payment || 0);
     const btn = (label, cls, onClick) => {
       const x = document.createElement('button');
       x.type = 'button';
@@ -234,36 +234,48 @@
     el.appendChild(panel);
 
     const showMain = () => {
-      actions.replaceChildren(
-        btn('Accept', 'ok', () => setStatus(b, 'confirmed', `Accept ${b.first_name}'s squeeze-in for ${whenText(b)}?`)),
-        btn('Decline', 'bad', showDecline),
-      );
       panel.hidden = true;
+      if (pending) {
+        actions.replaceChildren(
+          squeeze
+            ? btn('Accept', 'ok', () => setStatus(b, 'confirmed', `Accept ${b.first_name}'s squeeze-in for ${whenText(b)}?`))
+            : btn('Approve', 'ok', () => setStatus(b, 'confirmed')),
+          btn(squeeze ? 'Decline' : 'Reject', 'bad', showChoices),
+        );
+      } else {
+        actions.replaceChildren(btn('Cancel or reschedule', 'ghost', showChoices));
+      }
     };
-    const showDecline = () => {
+    const showChoices = () => {
       panel.hidden = false;
+      const q = pending ? "Can't take this booking? Choose what to do:" : 'What happened to this booking?';
       panel.innerHTML = `
-        <p class="sq-q">Can't do this time? Choose what to do:</p>
-        <div class="sq-choices"></div>`;
+        <p class="sq-q">${q}</p>
+        <div class="sq-choices"></div>
+        <p class="sq-help">
+          <b>Reschedule</b>: move it to another date and time (the ${dp} carries over).<br>
+          <b>Refund</b>: you'll send the ${dp} back (e.g. you can't do it, or an emergency).<br>
+          <b>No refund</b>: the ${dp} is kept, e.g. the payment never arrived, or the customer cancelled (your policy says it's non-refundable).
+        </p>`;
       panel.querySelector('.sq-choices').append(
         btn('Reschedule', 'ok', showReschedule),
-        btn(`Refund ${PH.peso(b.down_payment || 0)}`, 'bad', () => refundRequest(b)),
+        btn(`Refund ${dp}`, 'bad', () => closeBooking(b, true)),
+        btn('No refund', 'bad', () => closeBooking(b, false)),
         btn('Back', 'ghost', showMain),
       );
       actions.replaceChildren();
     };
     const showReschedule = () => {
-      const minDay = todayYmd;
       panel.innerHTML = `
-        <p class="sq-q">Pick the new date and time, then message ${esc(b.first_name)} about it.</p>
+        <p class="sq-q">Agree on the new time with ${esc(b.first_name)} first, then save it here.</p>
         <div class="sq-fields">
-          <label>New date <input type="date" class="sq-date" min="${minDay}" value="${esc(String(b.booking_date).slice(0, 10))}"></label>
+          <label>New date <input type="date" class="sq-date" min="${todayYmd}" value="${esc(String(b.booking_date).slice(0, 10))}"></label>
           <label>New time <input type="time" class="sq-time" step="900" value="${esc(hhmm(b.slot_start || ''))}"></label>
         </div>
         <div class="sq-choices"></div>`;
       panel.querySelector('.sq-choices').append(
-        btn('Save new time', 'ok', () => rescheduleRequest(b, panel.querySelector('.sq-date').value, panel.querySelector('.sq-time').value)),
-        btn('Back', 'ghost', showDecline),
+        btn('Save new time', 'ok', () => rescheduleBooking(b, panel.querySelector('.sq-date').value, panel.querySelector('.sq-time').value)),
+        btn('Back', 'ghost', showChoices),
       );
     };
     showMain();
@@ -277,13 +289,23 @@
     loadBookings();
   }
 
-  async function refundRequest(b) {
-    if (!window.confirm(`Decline ${b.first_name}'s squeeze-in and refund ${PH.peso(b.down_payment || 0)}?`)) return;
-    saveBooking(b, { status: 'rejected', refund_status: 'owed', decline_reason: 'Squeeze-in declined, down payment to be refunded' },
-      `Declined. Remember to send ${b.first_name} the refund, then tap "Mark as refunded".`);
+  // Reject/decline a pending booking, or cancel a confirmed one. The time opens up again.
+  async function closeBooking(b, refund) {
+    const dp = PH.peso(b.down_payment || 0);
+    const verb = b.status === 'pending' ? (b.request_type === 'squeeze' ? 'Decline' : 'Reject') : 'Cancel';
+    const ask = refund
+      ? `${verb} ${b.first_name}'s booking and refund ${dp}? The time slot will open up again.`
+      : `${verb} ${b.first_name}'s booking without a refund? The ${dp} is kept and the time slot will open up again.`;
+    if (!window.confirm(ask)) return;
+    const patch = refund
+      ? { status: 'rejected', refund_status: 'owed', decline_reason: `${verb}ed, down payment to be refunded` }
+      : { status: 'rejected', refund_status: null, decline_reason: `${verb}ed, no refund` };
+    saveBooking(b, patch, refund
+      ? `Done. Remember to send ${b.first_name} the ${dp} refund, then tap "Mark as refunded".`
+      : 'Done. The time slot is open again.');
   }
 
-  async function rescheduleRequest(b, date, time) {
+  async function rescheduleBooking(b, date, time) {
     if (!date || !time) return toast('Pick the new date and time.', true);
     if (new Date(`${date}T${time}`) <= new Date()) return toast('The new time must be in the future.', true);
     const { data: clash, error: e1 } = await db.from('bookings')
@@ -294,7 +316,7 @@
     if (clash && clash.length) return toast(`${clash[0].first_name} ${clash[0].last_name} already has that time.`, true);
     const was = whenText(b);
     const label = PH.time12(time);
-    if (!window.confirm(`Move ${b.first_name}'s squeeze-in to ${whenText({ booking_date: date, booking_time: label })} and confirm it?`)) return;
+    if (!window.confirm(`Move ${b.first_name}'s booking to ${whenText({ booking_date: date, booking_time: label })} and confirm it?`)) return;
     saveBooking(b, {
       booking_date: date, slot_start: time, booking_time: label,
       rescheduled_from: b.rescheduled_from || was, status: 'confirmed',
