@@ -163,9 +163,13 @@ input:focus, button:focus-visible { outline: 2px solid var(--tan); outline-offse
 }
 .slot-row .t { font-weight: 600; flex: 1; min-width: 140px; }
 .slot-row .booked { font-size: 13px; color: var(--ok); }
+.slot-row .booked.waiting { color: var(--warn); }
 .slot-row .free { font-size: 13px; color: var(--muted); }
 .slot-row label { font-size: 13px; display: flex; gap: 4px; align-items: center; cursor: pointer; }
 .slot-row input[type=checkbox] { accent-color: var(--brown); }
+.slot-row.booking-row { background: #f6f1fa; }
+.slot-row.booking-row:not(.squeeze) { background: #f3f6fa; }
+.slot-row.booking-row label { cursor: not-allowed; opacity: .75; }
 .inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 6px; }
 .inline-form input[type=time] { width: 130px; }
 .day-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }

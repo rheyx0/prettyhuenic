@@ -10,8 +10,8 @@
   });
 
   const params = new URLSearchParams(location.search);
-  const focusId = params.get('booking');
-  const focusAction = params.get('action');
+  let focusId = params.get('booking');
+  let focusAction = params.get('action');
 
   const todayYmd = PH.ymd(new Date());
   const hhmm = (t) => String(t || '').slice(0, 5);
@@ -527,7 +527,7 @@
       const [cd, ds, bk] = await Promise.all([
         db.from('custom_days').select('day').gte('day', from).lte('day', to),
         db.from('day_slots').select('*').gte('slot_date', from).lte('slot_date', to),
-        db.from('bookings').select('id, first_name, last_name, booking_date, booking_time, slot_start, status')
+        db.from('bookings').select('id, first_name, last_name, booking_date, booking_time, slot_start, status, request_type')
           .gte('booking_date', from).lte('booking_date', to).in('status', ['pending', 'confirmed']),
         loadWeeklyRows(),
       ]);
@@ -575,6 +575,15 @@
   $('schedPrev').addEventListener('click', () => { schedMonth = new Date(schedMonth.getFullYear(), schedMonth.getMonth() - 1, 1); selectedDay = null; loadSchedule(); });
   $('schedNext').addEventListener('click', () => { schedMonth = new Date(schedMonth.getFullYear(), schedMonth.getMonth() + 1, 1); selectedDay = null; loadSchedule(); });
 
+  // Jump from the Schedule tab to one booking's card in the Bookings tab.
+  function openBooking(id) {
+    focusId = id;
+    focusAction = null;
+    showTab('bookings');
+    loadFocus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function drawDay() {
     const panel = $('dayPanel');
     if (!selectedDay) { panel.innerHTML = '<p class="muted">Pick a date on the calendar.</p>'; return; }
@@ -589,7 +598,6 @@
       <h2>${PH.DOW_FULL[d.getDay()]}, ${PH.MONTHS[d.getMonth()]} ${d.getDate()}</h2>
       <p class="day-mode muted">${mode}${past ? ' · this date has passed' : ''}</p>
       <div id="dayRows"></div>
-      <div id="dayExtra"></div>
       ${past ? '' : `
       <form class="inline-form" id="addSlotForm">
         <input type="time" id="addStart" required aria-label="Start time">
@@ -604,14 +612,36 @@
       </div>`}`;
 
     const rows = panel.querySelector('#dayRows');
-    if (!slots.length) rows.innerHTML = '<p class="muted">No time slots. Customers can\'t book this date.</p>';
-    slots.forEach((s) => {
-      const b = bookingAt(ymd, s.start_time);
+    // Bookings that don't line up with a slot: squeeze-in requests at their own
+    // time, rescheduled bookings, or bookings made before the hours changed.
+    const stray = (dayBookings[ymd] || []).filter((b) => !slots.some((s) => hhmm(s.start_time) === hhmm(b.slot_start)));
+    if (!slots.length && !stray.length) rows.innerHTML = '<p class="muted">No time slots. Customers can\'t book this date.</p>';
+    const items = [
+      ...slots.map((s) => ({ at: hhmm(s.start_time), slot: s })),
+      ...stray.map((b) => ({ at: hhmm(b.slot_start) || '99:99', booking: b })),
+    ].sort((a, b) => a.at.localeCompare(b.at));
+
+    items.forEach(({ slot: s, booking: sb }) => {
       const row = document.createElement('div');
+      if (sb) {
+        // A customer's own booking time: shown like a slot, but managed in Bookings.
+        const squeeze = sb.request_type === 'squeeze';
+        const who = `${esc(sb.first_name)} ${esc(sb.last_name)}`;
+        row.className = 'slot-row booking-row' + (squeeze ? ' squeeze' : '');
+        row.innerHTML = `
+          <span class="t">${esc(sb.slot_start ? PH.time12(hhmm(sb.slot_start)) : sb.booking_time)}</span>
+          <span class="booked${sb.status === 'pending' ? ' waiting' : ''}">${sb.status === 'pending' ? 'Requested' : 'Booked'}: ${who} (${esc(sb.status)})</span>
+          <label title="${squeeze ? 'A customer\'s squeeze-in. Change it from the Bookings tab.' : 'A customer\'s booking. Change it from the Bookings tab.'}"><input type="checkbox" ${squeeze ? 'checked' : ''} disabled> Squeeze-in</label>
+          <button type="button" class="link-btn">View booking</button>`;
+        row.querySelector('.link-btn').addEventListener('click', () => openBooking(sb.id));
+        rows.appendChild(row);
+        return;
+      }
+      const b = bookingAt(ymd, s.start_time);
       row.className = 'slot-row';
       row.innerHTML = `
         <span class="t">${PH.slotLabel(s.start_time, s.end_time)}</span>
-        ${b ? `<span class="booked">Booked: ${esc(b.first_name)} ${esc(b.last_name)} (${esc(b.status)})</span>` : '<span class="free">Free</span>'}
+        ${b ? `<span class="booked${b.status === 'pending' ? ' waiting' : ''}">Booked: ${esc(b.first_name)} ${esc(b.last_name)} (${esc(b.status)})</span>` : '<span class="free">Free</span>'}
         <label><input type="checkbox" ${s.is_squeeze ? 'checked' : ''} ${past ? 'disabled' : ''}> Squeeze-in</label>
         ${past ? '' : `<button type="button" class="link-btn" ${b ? 'disabled title="Cancel the booking first"' : ''}>Remove</button>`}`;
       row.querySelector('input').addEventListener('change', (e) => setSqueeze(ymd, s.start_time, e.target.checked));
@@ -619,12 +649,6 @@
       if (rm) rm.addEventListener('click', () => removeSlot(ymd, s.start_time));
       rows.appendChild(row);
     });
-
-    // Bookings that don't line up with a slot (e.g. made before you changed the hours).
-    const stray = (dayBookings[ymd] || []).filter((b) => !slots.some((s) => hhmm(s.start_time) === hhmm(b.slot_start)));
-    if (stray.length) {
-      panel.querySelector('#dayExtra').innerHTML = `<p class="muted small">Other bookings this day: ${stray.map((b) => `${esc(b.booking_time)} – ${esc(b.first_name)} ${esc(b.last_name)} (${esc(b.status)})`).join('; ')}</p>`;
-    }
 
     if (past) return;
     panel.querySelector('#addSlotForm').addEventListener('submit', (e) => {
