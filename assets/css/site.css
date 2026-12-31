@@ -230,6 +230,20 @@ p { margin: 0 0 14px; }
   background: var(--brown); color: #fff; font: italic 400 13px/1.2 var(--body);
 }
 .service-card.selected .svc-badge { right: 56px; }
+/* Add-on page: long boxes, one per row (text on the left, price and Add on the right). */
+#addonList { flex-direction: column; align-items: stretch; }
+#addonList .addon-card {
+  flex: none; width: 100%; min-height: 150px;
+  flex-direction: row; align-items: center; text-align: left; gap: 32px;
+  padding: 26px 70px 26px 40px; border-radius: 26px;
+}
+#addonList .addon-text { flex: 1; }
+#addonList .svc-name { margin: 0 0 8px; font-size: 19px; }
+#addonList .svc-desc { font-size: 17px; }
+#addonList .addon-side { display: flex; flex-direction: column; align-items: center; flex: 0 0 210px; }
+#addonList .svc-meta { margin: 0 0 12px; font-size: 17px; }
+#addonList .check { top: 50%; right: 22px; transform: translateY(-50%); }
+
 /* Add-ons work like checkboxes: an empty circle fills in when added, nothing greys out. */
 .addon-card .check {
   display: flex; background: transparent; color: transparent;

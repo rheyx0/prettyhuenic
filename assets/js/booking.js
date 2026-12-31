@@ -222,10 +222,14 @@
       const card = document.createElement('article');
       card.className = 'small-card choosable addon-card' + (on ? ' selected' : '');
       card.innerHTML = `<span class="check" aria-hidden="true">✓</span>
-        <h3 class="svc-name">${PH.escape(a.label)}</h3>
-        <p class="svc-desc">${PH.escape(a.desc)}</p>
-        <p class="svc-meta">${price} | ${PH.escape(a.duration)}</p>
-        <button class="svc-book" type="button">${on ? 'Added ✓' : 'Add'}</button>`;
+        <div class="addon-text">
+          <h3 class="svc-name">${PH.escape(a.label)}</h3>
+          <p class="svc-desc">${PH.escape(a.desc)}</p>
+        </div>
+        <div class="addon-side">
+          <p class="svc-meta">${price} | ${PH.escape(a.duration)}</p>
+          <button class="svc-book" type="button">${on ? 'Added ✓' : 'Add'}</button>
+        </div>`;
       const toggle = () => {
         state.addons = on ? state.addons.filter((id) => id !== a.id) : [...state.addons, a.id];
         save();
