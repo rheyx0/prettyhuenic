@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Pinyon+Script&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=202612310413">
+<link rel="stylesheet" href="assets/css/site.css?v=202612310417">
 
 <script>
   // Old email links (?approve=ID / ?reject=ID) now open the admin page.
@@ -177,11 +177,28 @@
     <p class="subtitle">All new nail sets include Russian Manicure.</p>
 
     <div id="serviceList" class="service-list"></div>
-    <div id="smallList" class="small-services"></div>
-    <p class="hint center" id="servicesHint" hidden>Add-ons only? That's fine. Tap NEXT, or pick a service too.</p>
 
     <div class="step-actions">
       <button class="btn" id="servicesNext" type="button" hidden>NEXT</button>
+    </div>
+    <p class="addons-only">Only need a removal? <button class="link-btn" id="addonsOnly" type="button">Skip to add-ons →</button></p>
+  </section>
+</main>
+
+<!-- =================== STEP: ADD-ON =================== -->
+<main id="step-addon" class="step" data-step="addon" hidden>
+  <section class="wrap section">
+    <a class="back" href="#services">← Back</a>
+    <h2 class="t-title"><img class="t-img" src="assets/img/title-addon.webp" width="491" height="47" alt="Add-on Service"></h2>
+    <div class="divider" aria-hidden="true"><span>✦</span></div>
+    <p class="subtitle">For foreign removals, we will first assess your nail condition to determine the appropriate service and ensure the best care for your nails.</p>
+    <p class="hint addon-tip">You can pick one, both, or skip.</p>
+    <p class="hint" id="addonHint" hidden>You skipped the main services, so pick at least one add-on.</p>
+
+    <div id="addonList" class="small-services"></div>
+
+    <div class="step-actions">
+      <button class="btn" id="addonNext" type="button">SKIP</button>
     </div>
   </section>
 </main>
@@ -189,7 +206,7 @@
 <!-- =================== STEP: DESIGN =================== -->
 <main id="step-design" class="step" data-step="design" hidden>
   <section class="wrap section">
-    <a class="back" href="#services">← Back</a>
+    <a class="back" href="#addon">← Back</a>
     <h2 class="t-title"><img class="t-img" src="assets/img/title-tiers.webp" width="379" height="47" alt="Design Tiers"></h2>
     <div class="divider" aria-hidden="true"><span>✦</span></div>
     <p class="hint">Pick a design tier, or skip if you only want the service.</p>
@@ -314,7 +331,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
-<script src="assets/js/config.js?v=202612310413"></script>
-<script src="assets/js/booking.js?v=202612310413"></script>
+<script src="assets/js/config.js?v=202612310417"></script>
+<script src="assets/js/booking.js?v=202612310417"></script>
 </body>
 </html>

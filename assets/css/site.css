@@ -236,7 +236,8 @@ p { margin: 0 0 14px; }
   box-shadow: inset 0 0 0 2px rgba(85, 63, 51, .55);
 }
 .addon-card.selected .check { background: var(--brown); color: #fff; box-shadow: none; }
-.hint.center { text-align: center; }
+.addon-tip { margin: 10px 0 16px; }
+.addons-only { text-align: center; margin: 28px 0 0; color: var(--muted); font-size: 16px; }
 
 /* selection: the chosen card stays in color, the rest turn grey */
 .has-choice .choosable:not(.selected):not(.addon-card) { filter: grayscale(1); opacity: .38; }

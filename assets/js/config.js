@@ -13,8 +13,7 @@ window.PH_CONFIG = {
 
   siteUrl: 'https://prettyhuenic.vercel.app',
 
-  // Services: the customer picks ONE. Big cards (with a picture) come first,
-  // then the small cards. priceMax makes a price range (e.g. ₱900–₱1,100).
+  // Services: the customer picks ONE. priceMax makes a price range (e.g. ₱900–₱1,100).
   services: [
     {
       id: 'russian',
@@ -55,7 +54,7 @@ window.PH_CONFIG = {
       label: 'Hard Gel Fill In',
       price: 800,
       duration: 'Approx. 2 hours',
-      small: true,
+      img: 'assets/img/svc-card-hardgel.webp', // placeholder picture until she has her own
       desc: 'Maintenance and refill for grown-out gel. Only available for sets originally done by us and are still in good condition.',
     },
     {
@@ -63,7 +62,7 @@ window.PH_CONFIG = {
       label: 'Removal + Russian Manicure',
       price: 750,
       duration: 'Approx. 40 mins',
-      small: true,
+      img: 'assets/img/svc-card-softgel.webp', // placeholder picture
       desc: 'Safe removal of existing nail enhancement. Only available for sets originally done by us.',
     },
     {
@@ -71,12 +70,12 @@ window.PH_CONFIG = {
       label: 'Foreign Removal + Russian Manicure',
       price: 850,
       duration: 'Approx. 40 mins',
-      small: true,
+      img: 'assets/img/svc-card-overlay.webp', // placeholder picture
       desc: 'Safe removal of existing nail enhancement from other salon. Available upon assessment of the existing product.',
     },
   ],
 
-  // Add-ons: shown on the Services page with an "Add" button. Any number can be picked.
+  // Add-ons: their own page after Services. Any number can be picked.
   addons: [
     { id: 'removal', label: 'Removal', priceMin: 200, priceMax: 200, duration: 'Approx. 20 mins', desc: 'Safe removal of existing nail enhancement. Only available for sets originally done by us.' },
     { id: 'foreign', label: 'Foreign Removal', priceMin: 300, priceMax: 300, duration: 'Approx. 20 mins', desc: 'Safe removal of existing nail enhancement from other salon. Available upon assessment of the existing product.' },
