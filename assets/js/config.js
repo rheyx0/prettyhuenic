@@ -13,23 +13,34 @@ window.PH_CONFIG = {
 
   siteUrl: 'https://prettyhuenic.vercel.app',
 
-  // Main services: the customer picks ONE (or skips to add-ons only).
+  // Services: the customer picks ONE. Big cards (with a picture) come first,
+  // then the small cards. priceMax makes a price range (e.g. ₱900–₱1,100).
   services: [
+    {
+      id: 'russian',
+      label: 'Russian Manicure',
+      price: 550,
+      duration: 'Approx. 1 hour',
+      img: 'assets/img/svc-card-russian.webp',
+      desc: 'A detailed cuticle-cleaning technique for a flawless, clean, and precise nail finish. No polish & design included.',
+    },
     {
       id: 'softgel',
       label: 'Soft Gel Extensions',
       price: 900,
-      duration: 'Approx. 2 hours',
+      duration: 'Approx. 2-3 hours',
       img: 'assets/img/svc-card-softgel.webp',
+      badge: 'Studio Favorite',
       desc: 'Add instant length using lightweight full nail tips for a natural look.',
     },
     {
       id: 'overlay',
       label: 'Hard Gel Overlay / Reconstruction',
       price: 900,
+      priceMax: 1100,
       duration: 'Approx. 2-3 hours',
       img: 'assets/img/svc-card-overlay.webp',
-      desc: 'Flexible strength for natural nails. Ideal for weak or brittle nails that need support without added length.',
+      desc: 'Strengthens natural nails while fixing broken, uneven, or shorter nails using hard gel. Helps create a more even nail length and shape.',
     },
     {
       id: 'hardgel',
@@ -37,21 +48,45 @@ window.PH_CONFIG = {
       price: 1100,
       duration: 'Approx. 2-3 hours',
       img: 'assets/img/svc-card-hardgel.webp',
-      desc: 'Durable nail extension using hard gel to add length, strength, and structure to the natural nail.',
+      desc: 'Adds length and structure to your natural nails using hard gel and dual forms. Helps create strong, and evenly shaped extensions with a smooth, more natural-looking finish.',
+    },
+    {
+      id: 'fillin',
+      label: 'Hard Gel Fill In',
+      price: 800,
+      duration: 'Approx. 2 hours',
+      small: true,
+      desc: 'Maintenance and refill for grown-out gel. Only available for sets originally done by us and are still in good condition.',
+    },
+    {
+      id: 'removalrm',
+      label: 'Removal + Russian Manicure',
+      price: 750,
+      duration: 'Approx. 40 mins',
+      small: true,
+      desc: 'Safe removal of existing nail enhancement. Only available for sets originally done by us.',
+    },
+    {
+      id: 'foreignrm',
+      label: 'Foreign Removal + Russian Manicure',
+      price: 850,
+      duration: 'Approx. 40 mins',
+      small: true,
+      desc: 'Safe removal of existing nail enhancement from other salon. Available upon assessment of the existing product.',
     },
   ],
 
-  // Optional add-ons (their own step after Services). Any number can be picked.
+  // Add-ons: shown on the Services page with an "Add" button. Any number can be picked.
   addons: [
-    { id: 'fillin',  label: 'Fill In', priceMin: 700, priceMax: 700, desc: 'Maintenance and refill for grown-out gel overlay & extensions.' },
-    { id: 'removal', label: 'Removal', priceMin: 200, priceMax: 350, desc: 'Safe removal of existing nail enhancement' },
+    { id: 'removal', label: 'Removal', priceMin: 200, priceMax: 200, duration: 'Approx. 20 mins', desc: 'Safe removal of existing nail enhancement. Only available for sets originally done by us.' },
+    { id: 'foreign', label: 'Foreign Removal', priceMin: 300, priceMax: 300, duration: 'Approx. 20 mins', desc: 'Safe removal of existing nail enhancement from other salon. Available upon assessment of the existing product.' },
   ],
 
   designTiers: [
     { id: 'classic',   label: 'Classic',    price: 399, img: 'assets/img/tier-classic.webp',   desc: 'Plain/solid colors and plain cat-eye designs' },
     { id: 'advance',   label: 'Advance',    price: 499, img: 'assets/img/tier-advance.webp',   desc: 'Full-set chrome, French tips, simple nail art, and minimal gems' },
     { id: 'intricate', label: 'Intricate',  price: 599, img: 'assets/img/tier-intricate.webp', desc: 'Detailed nail art, chrome, gems, and 3D elements' },
-    { id: 'fullmax',   label: 'Full / Max', price: 699, priceMax: 899, img: 'assets/img/tier-fullmax.webp',   desc: 'Fully glammed sets with elaborate nail art, multiple embellishments, layered details, and 3D elements' },
+    { id: 'fullmax',   label: 'Full / Max', price: 699, priceMax: 799, img: 'assets/img/tier-fullmax.webp',   desc: 'Fully glammed sets with elaborate nail art, multiple embellishments, layered details, and 3D elements' },
   ],
 
   paymentMethods: [

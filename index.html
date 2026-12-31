@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=Pinyon+Script&family=Questrial&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=202612280809">
+<link rel="stylesheet" href="assets/css/site.css?v=202612310410">
 
 <script>
   // Old email links (?approve=ID / ?reject=ID) now open the admin page.
@@ -119,17 +119,16 @@
 
       <div class="policy-text">
         <h3>Booking &amp; Downpayment</h3>
-        <p>₱300 non-refundable down payment to secure regular bookings.<br>
-        ₱500 for squeeze-ins.<br>
+        <p>₱300 non-refundable down payment to secure regular bookings and ₱500 for squeeze-ins.<br>
         Same-day bookings are subject to availability.<br>
-        Slots are only confirmed once you receive a confirmation message.<br>
-        Payment alone does not guarantee confirmation.</p>
+        Payment alone does not guarantee confirmation.<br>
+        Slots are only confirmed once you receive a confirmation message via Instagram &amp; Email.</p>
 
         <h3>Appointments &amp; Guests</h3>
         <p>Each appointment is for one client per slot.<br>Companions are not allowed.</p>
 
         <h3>Service Duration</h3>
-        <p>2–3 hours</p>
+        <p>Approximately 2–3 hours</p>
 
         <h3>Design Policy</h3>
         <p>Inspiration photos must be sent in advance.<br>
@@ -138,20 +137,20 @@
         <h3>Late Policy</h3>
         <ul>
           <li>10-minute grace period</li>
-          <li>₱100 for every additional 10 minutes</li>
-          <li>Arrivals beyond 35 minutes will result in cancellation</li>
+          <li>₱150 for every additional 10 minutes</li>
+          <li>Arrivals beyond 40 minutes will result in cancellation</li>
         </ul>
 
         <h3>Cancellation &amp; Rescheduling</h3>
         <p>Cancellations must be made at least 24 hours prior to your appointment.<br>
-        Rescheduling will incur an additional ₱300 fee to secure a new slot. ₱500 for squeeze-in slot.<br>
+        Rescheduling will incur an additional ₱300 fee to secure a new regular slot and ₱500 for squeeze-ins.<br>
         No-shows will forfeit the downpayment and will no longer be accommodated for future bookings.</p>
 
         <h3>Emergency Clause</h3>
         <p>In cases of emergencies such as natural disasters, sudden illness, or other unavoidable situations affecting either the client or the nail technician, rescheduling may be accommodated once without additional fee, subject to availability.</p>
 
         <h3>Health &amp; Safety</h3>
-        <p>Services may be declined in cases of visible infections, allergies, or nail conditions.</p>
+        <p>Kindly inform ahead of time if you have visible infections, allergies, or nail conditions as services may be declined/altered.</p>
 
         <h3>Warranty</h3>
         <p>A 2-day service warranty is provided nail technician's fault/concerns only. Does not cover accidental damage or improper aftercare.</p>
@@ -175,31 +174,14 @@
     <a class="back" href="#policies">← Back</a>
     <h2 class="t-title"><img class="t-img" src="assets/img/title-services.webp" width="272" height="47" alt="Services"></h2>
     <div class="divider" aria-hidden="true"><span>✦</span></div>
-    <p class="subtitle">All services include Russian Manicure</p>
+    <p class="subtitle">All new nail sets include Russian Manicure.</p>
 
     <div id="serviceList" class="service-list"></div>
+    <div id="smallList" class="small-services"></div>
+    <p class="hint center" id="servicesHint" hidden>Add-ons only? That's fine. Tap NEXT, or pick a service too.</p>
 
     <div class="step-actions">
       <button class="btn" id="servicesNext" type="button" hidden>NEXT</button>
-    </div>
-    <p class="addons-only">Only need a fill-in or removal? <button class="link-btn" id="addonsOnly" type="button">Skip to add-ons →</button></p>
-  </section>
-</main>
-
-<!-- =================== STEP: ADD-ON =================== -->
-<main id="step-addon" class="step" data-step="addon" hidden>
-  <section class="wrap section">
-    <a class="back" href="#services">← Back</a>
-    <h2 class="t-title"><img class="t-img" src="assets/img/title-addon.webp" width="491" height="47" alt="Add-on Service"></h2>
-    <div class="divider" aria-hidden="true"><span>✦</span></div>
-    <p class="subtitle">For nail fills and foreign removals, we will first assess your nail condition to determine the appropriate service and ensure the best care for your nails.</p>
-    <p class="hint addon-tip">You can pick one, both, or skip.</p>
-    <p class="hint" id="addonHint" hidden>You skipped the main services, so pick at least one add-on.</p>
-
-    <div id="addonList" class="small-services"></div>
-
-    <div class="step-actions">
-      <button class="btn" id="addonNext" type="button">SKIP</button>
     </div>
   </section>
 </main>
@@ -207,7 +189,7 @@
 <!-- =================== STEP: DESIGN =================== -->
 <main id="step-design" class="step" data-step="design" hidden>
   <section class="wrap section">
-    <a class="back" href="#addon">← Back</a>
+    <a class="back" href="#services">← Back</a>
     <h2 class="t-title"><img class="t-img" src="assets/img/title-tiers.webp" width="379" height="47" alt="Design Tiers"></h2>
     <div class="divider" aria-hidden="true"><span>✦</span></div>
     <p class="hint">Pick a design tier, or skip if you only want the service.</p>
@@ -332,7 +314,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
-<script src="assets/js/config.js?v=202612280809"></script>
-<script src="assets/js/booking.js?v=202612280809"></script>
+<script src="assets/js/config.js?v=202612310410"></script>
+<script src="assets/js/booking.js?v=202612310410"></script>
 </body>
 </html>

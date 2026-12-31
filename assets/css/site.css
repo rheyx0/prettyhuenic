@@ -206,29 +206,43 @@ p { margin: 0 0 14px; }
 .svc-book:hover { filter: brightness(1.15); }
 .svc-book:active { transform: scale(.97); }
 .svc-price { display: block; text-align: right; font-size: 18px; margin-top: 12px; }
-.addons-only { text-align: center; margin: 28px 0 0; color: var(--muted); font-size: 16px; }
 .link-btn { border: 0; background: none; padding: 4px; font: inherit; color: var(--brown); text-decoration: underline; cursor: pointer; }
 .top-strip {
   background: #fbf8f6; color: #4f4540; text-align: center;
   font: 400 13px/1 var(--body); letter-spacing: .04em; padding: 8px 12px;
 }
-.small-services { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+.small-services {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 26px;
+}
 .small-card {
-  padding: 22px 20px 16px; border-radius: 24px;
-  background: #e8d3b5;
-  box-shadow: var(--shadow); min-height: 118px;
+  flex: 0 1 calc((100% - 44px) / 3); min-width: 0;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 22px 16px 18px; border-radius: 18px;
+  background: #c5bcb5; box-shadow: var(--shadow);
 }
-.small-card .svc-name { margin-bottom: 4px; font-size: 18px; }
-.small-card .svc-desc { font-size: 16px; padding-right: 70px; }
-.small-card .svc-price { position: absolute; right: 18px; bottom: 14px; margin: 0; }
-.small-card .addon-tag {
-  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
-  background: rgba(85,63,51,.12); font: 500 12px/1.4 var(--body); text-transform: none; letter-spacing: 0; vertical-align: middle;
+.small-card .svc-name { font-size: 17px; margin: 4px 26px 10px; }
+.small-card .svc-desc { font-size: 15px; flex: 1; }
+.small-card .svc-meta { font-size: 15px; margin: 14px 0 10px; }
+.small-card .svc-book { min-width: 120px; }
+.svc-badge {
+  position: absolute; top: 14px; right: 18px; z-index: 2;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--brown); color: #fff; font: italic 400 13px/1.2 var(--body);
 }
+.service-card.selected .svc-badge { right: 56px; }
+/* Add-ons work like checkboxes: an empty circle fills in when added, nothing greys out. */
+.addon-card .check {
+  display: flex; background: transparent; color: transparent;
+  box-shadow: inset 0 0 0 2px rgba(85, 63, 51, .55);
+}
+.addon-card.selected .check { background: var(--brown); color: #fff; box-shadow: none; }
+.hint.center { text-align: center; }
+
+@media (max-width: 860px) and (min-width: 601px) { .small-card { flex-basis: calc((100% - 22px) / 2); } }
 
 /* selection: the chosen card stays in color, the rest turn grey */
-.has-choice .choosable:not(.selected) { filter: grayscale(1); opacity: .38; }
-.has-choice .choosable:not(.selected):hover { opacity: .6; }
+.has-choice .choosable:not(.selected):not(.addon-card) { filter: grayscale(1); opacity: .38; }
+.has-choice .choosable:not(.selected):not(.addon-card):hover { opacity: .6; }
 .choosable.selected { box-shadow: 0 0 0 3px var(--brown), var(--shadow); }
 .choosable:focus-visible { outline: 3px solid var(--tan); outline-offset: 4px; }
 .check {
@@ -238,13 +252,6 @@ p { margin: 0 0 14px; }
   background: var(--brown); color: #fff; font-size: 16px;
 }
 .choosable.selected .check { display: flex; }
-/* Add-ons are checkboxes: nothing greys out, an empty circle fills in when picked. */
-#addonList .check {
-  display: flex; background: transparent; color: transparent;
-  box-shadow: inset 0 0 0 2px rgba(85, 63, 51, .55);
-}
-#addonList .choosable.selected .check { background: var(--brown); color: #fff; box-shadow: none; }
-.addon-tip { margin: 10px 0 16px; }
 
 /* ---------- design tiers ---------- */
 .tier-list { display: grid; gap: 30px; margin-top: 10px; }
@@ -396,7 +403,7 @@ p { margin: 0 0 14px; }
   .service-card .svc-bg { position: static; display: block; height: 170px; }
   .service-card .svc-body { position: static; padding: 16px 18px 20px; }
   .svc-desc, .svc-meta { font-size: 16px; }
-  .small-services { grid-template-columns: 1fr; }
+  .small-card { flex-basis: 100%; }
   .tier, .tier:nth-child(even) { grid-template-columns: 1fr; gap: 10px; }
   .tier:nth-child(even) .tier-text { order: 0; }
   .tier-desc { font-size: 17px; }

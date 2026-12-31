@@ -1,5 +1,5 @@
 // Pretty Huenic — customer booking flow.
-// Steps: home → policies → services → addon → design → details → confirm → done
+// Steps: home → policies → services (with add-ons) → design → details → confirm → done
 (function () {
   'use strict';
 
@@ -12,15 +12,14 @@
   });
   try { window.emailjs && emailjs.init({ publicKey: C.emailjs.publicKey }); } catch (e) { /* email is optional */ }
 
-  const STEPS = ['home', 'policies', 'services', 'addon', 'design', 'details', 'confirm', 'done'];
+  const STEPS = ['home', 'policies', 'services', 'design', 'details', 'confirm', 'done'];
 
   // ---------- state (kept for this browser tab so a refresh doesn't lose it) ----------
-  const STORE_KEY = 'ph-booking-v3';
+  const STORE_KEY = 'ph-booking-v4';
   const fresh = () => ({
     service: null,        // service id
-    servicesDecided: false, // booked a service, or skipped to add-ons
-    addons: [],           // add-on ids
-    addonDecided: false,  // pressed SKIP or NEXT on the add-on step
+    servicesDecided: false, // pressed NEXT or "Book this service"
+    addons: [],           // add-on ids (picked on the Services page)
     design: null,         // tier id
     designDecided: false, // pressed SKIP or NEXT
     agreed: false,
@@ -42,7 +41,7 @@
   const sampleDone = () => ({ firstName: 'Sample', when: whenText(picked()), request: !!state.request });
   if (PREVIEW) {
     state = Object.assign(fresh(), {
-      service: C.services[0].id, servicesDecided: true, addonDecided: true, design: C.designTiers[0].id, designDecided: true, agreed: true,
+      service: C.services[0].id, servicesDecided: true, design: C.designTiers[0].id, designDecided: true, agreed: true,
       firstName: 'Sample', lastName: 'Customer', instagram: '@sample', email: 'sample@example.com',
       date: PH.ymd(new Date(Date.now() + 7 * 864e5)), slot: { start: '13:00', end: '15:00', squeeze: false },
     });
@@ -59,6 +58,7 @@
   const chosenAddons = () => C.addons.filter((a) => state.addons.includes(a.id));
   const range = (min, max) => (min === max ? PH.peso(min) : `${PH.peso(min)}–${PH.peso(max)}`);
   const tierRange = (t) => range(t.price, t.priceMax || t.price);
+  const svcRange = (s) => range(s.price, s.priceMax || s.price);
 
   function serviceText() {
     const parts = [findService(state.service)?.label, ...chosenAddons().map((a) => a.label)].filter(Boolean);
@@ -68,7 +68,7 @@
     const s = findService(state.service);
     const t = findTier(state.design);
     let min = (s?.price || 0) + (t?.price || 0);
-    let max = (s?.price || 0) + (t ? (t.priceMax || t.price) : 0);
+    let max = (s ? (s.priceMax || s.price) : 0) + (t ? (t.priceMax || t.price) : 0);
     chosenAddons().forEach((a) => { min += a.priceMin; max += a.priceMax; });
     return { min, max };
   }
@@ -118,8 +118,7 @@
   function furthestAllowed() {
     if (state.done) return 'done';
     if (!state.agreed) return 'policies';
-    if (!state.servicesDecided) return 'services';
-    if (!state.addonDecided || !(state.service || state.addons.length)) return 'addon';
+    if (!state.servicesDecided || !(state.service || state.addons.length)) return 'services';
     if (!state.designDecided) return 'design';
     if (!detailsValid()) return 'details';
     return 'confirm';
@@ -147,96 +146,97 @@
     }
     document.querySelectorAll('.step').forEach((el) => { el.hidden = el.dataset.step !== step; });
     window.scrollTo(0, 0);
-    const fns = { services: renderServices, addon: renderAddon, design: renderDesign, policies: renderPolicies, details: renderDetails, confirm: renderConfirm, done: renderDone };
+    const fns = { services: renderServices, design: renderDesign, policies: renderPolicies, details: renderDetails, confirm: renderConfirm, done: renderDone };
     if (fns[step]) fns[step]();
   }
   window.addEventListener('hashchange', render);
 
-  // ---------- services ----------
+  // ---------- services (+ add-ons on the same page) ----------
+  function pickService(id) {
+    state.service = state.service === id ? null : id;
+    state.servicesDecided = false;
+    save();
+    renderServices();
+  }
+  function toggleAddon(id) {
+    state.addons = state.addons.includes(id) ? state.addons.filter((x) => x !== id) : [...state.addons, id];
+    state.servicesDecided = false;
+    save();
+    renderServices();
+  }
+  function bookNow(id) {
+    state.service = id;
+    state.servicesDecided = true;
+    save();
+    go('design');
+  }
+  // Tapping the card picks it; tapping the picked card again un-picks it.
+  function makeChoosable(card, label, on, toggle) {
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-pressed', on ? 'true' : 'false');
+    card.setAttribute('aria-label', label);
+    card.addEventListener('click', (e) => { if (!e.target.closest('.svc-book')) toggle(); });
+    card.addEventListener('keydown', (e) => {
+      if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); }
+    });
+  }
+  function smallCard(item, kind) {
+    const isAddon = kind === 'addon';
+    const on = isAddon ? state.addons.includes(item.id) : state.service === item.id;
+    const price = isAddon ? range(item.priceMin, item.priceMax) : svcRange(item);
+    const card = document.createElement('article');
+    card.className = 'small-card choosable' + (isAddon ? ' addon-card' : '') + (on ? ' selected' : '');
+    card.innerHTML = `<span class="check" aria-hidden="true">✓</span>
+      <h3 class="svc-name">${PH.escape(item.label)}</h3>
+      <p class="svc-desc">${PH.escape(item.desc)}</p>
+      <p class="svc-meta">${price} | ${PH.escape(item.duration)}</p>
+      <button class="svc-book" type="button">${isAddon ? (on ? 'Added ✓' : 'Add') : 'Book this service'}</button>`;
+    if (isAddon) {
+      makeChoosable(card, `Add-on: ${item.label}, ${price}`, on, () => toggleAddon(item.id));
+      card.querySelector('.svc-book').addEventListener('click', () => toggleAddon(item.id));
+    } else {
+      makeChoosable(card, `${item.label}, ${price}`, on, () => pickService(item.id));
+      card.querySelector('.svc-book').addEventListener('click', () => bookNow(item.id));
+    }
+    return card;
+  }
   function renderServices() {
     const list = $('serviceList');
     list.innerHTML = '';
-    C.services.forEach((s) => {
+    C.services.filter((s) => !s.small).forEach((s) => {
       const card = document.createElement('article');
       const on = state.service === s.id;
       card.className = 'service-card choosable' + (on ? ' selected' : '');
       card.innerHTML = `<img class="svc-bg" src="${s.img}" alt="">
+        ${s.badge ? `<span class="svc-badge">${PH.escape(s.badge)}</span>` : ''}
         <span class="check" aria-hidden="true">✓</span>
         <div class="svc-body">
           <h3 class="svc-name">${PH.escape(s.label)}</h3>
           <p class="svc-desc">${PH.escape(s.desc)}</p>
-          <p class="svc-meta">${PH.peso(s.price)} | ${PH.escape(s.duration.toUpperCase())}</p>
+          <p class="svc-meta">${svcRange(s)} | ${PH.escape(s.duration.toUpperCase())}</p>
           <button class="svc-book" type="button">Book this service</button>
         </div>`;
-      // Tapping the card picks it; tapping the picked card again un-picks it.
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-pressed', on ? 'true' : 'false');
-      card.setAttribute('aria-label', `${s.label}, ${PH.peso(s.price)}`);
-      const toggle = () => {
-        state.service = state.service === s.id ? null : s.id;
-        state.servicesDecided = !!state.service;
-        save();
-        renderServices();
-      };
-      card.addEventListener('click', (e) => { if (!e.target.closest('.svc-book')) toggle(); });
-      card.addEventListener('keydown', (e) => {
-        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); }
-      });
-      // "Book this service" picks it and moves straight on.
-      card.querySelector('.svc-book').addEventListener('click', () => {
-        state.service = s.id;
-        state.servicesDecided = true;
-        save();
-        go('addon');
-      });
+      makeChoosable(card, `${s.label}, ${svcRange(s)}`, on, () => pickService(s.id));
+      card.querySelector('.svc-book').addEventListener('click', () => bookNow(s.id));
       list.appendChild(card);
     });
+    // Small cards, in the Canva order: Fill In, the two add-ons, then the removal services.
+    const small = $('smallList');
+    small.innerHTML = '';
+    const smalls = C.services.filter((s) => s.small);
+    smalls.slice(0, 1).forEach((s) => small.appendChild(smallCard(s, 'service')));
+    C.addons.forEach((a) => small.appendChild(smallCard(a, 'addon')));
+    smalls.slice(1).forEach((s) => small.appendChild(smallCard(s, 'service')));
+
     $('step-services').classList.toggle('has-choice', !!state.service);
-    $('servicesNext').hidden = !state.service;
+    const any = !!state.service || state.addons.length > 0;
+    $('servicesNext').hidden = !any;
+    $('servicesHint').hidden = !(state.addons.length && !state.service);
   }
   $('servicesNext').addEventListener('click', () => {
-    if (!state.service) return;
+    if (!state.service && !state.addons.length) return;
     state.servicesDecided = true;
-    save();
-    go('addon');
-  });
-  $('addonsOnly').addEventListener('click', () => {
-    state.service = null;
-    state.servicesDecided = true;
-    save();
-    go('addon');
-  });
-
-  // ---------- add-ons (optional, unless no service was booked) ----------
-  function renderAddon() {
-    const list = $('addonList');
-    list.innerHTML = '';
-    C.addons.forEach((a) => {
-      const on = state.addons.includes(a.id);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'small-card choosable' + (on ? ' selected' : '');
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.innerHTML = `<span class="check" aria-hidden="true">✓</span>
-        <p class="svc-name">${PH.escape(a.label)}</p>
-        <p class="svc-desc">${PH.escape(a.desc)}</p>
-        <span class="svc-price">${range(a.priceMin, a.priceMax)}</span>`;
-      btn.addEventListener('click', () => {
-        state.addons = on ? state.addons.filter((id) => id !== a.id) : [...state.addons, a.id];
-        save();
-        renderAddon();
-      });
-      list.appendChild(btn);
-    });
-    const any = state.addons.length > 0;
-    const needOne = !state.service;
-    $('addonNext').textContent = any || needOne ? 'NEXT' : 'SKIP';
-    $('addonNext').disabled = needOne && !any;
-    $('addonHint').hidden = !needOne;
-  }
-  $('addonNext').addEventListener('click', () => {
-    state.addonDecided = true;
     save();
     go('design');
   });
