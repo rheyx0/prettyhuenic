@@ -238,8 +238,6 @@ p { margin: 0 0 14px; }
 .addon-card.selected .check { background: var(--brown); color: #fff; box-shadow: none; }
 .hint.center { text-align: center; }
 
-@media (max-width: 860px) and (min-width: 601px) { .small-card { flex-basis: calc((100% - 22px) / 2); } }
-
 /* selection: the chosen card stays in color, the rest turn grey */
 .has-choice .choosable:not(.selected):not(.addon-card) { filter: grayscale(1); opacity: .38; }
 .has-choice .choosable:not(.selected):not(.addon-card):hover { opacity: .6; }
@@ -388,37 +386,9 @@ p { margin: 0 0 14px; }
 .site-footer { text-align: center; padding: 22px; font-size: 13px; color: var(--muted); background: var(--bg); }
 
 /* ---------- mobile ---------- */
-@media (max-width: 760px) {
-  body { font-size: 16px; }
-  .wrap, .section { padding-left: 16px; padding-right: 16px; }
-  .section { padding-top: 32px; }
-  .hero, .hero-inner { min-height: 520px; }
-  .welcome { padding: 48px 0 56px; }
-  .welcome-grid, .russian-grid, .russian-grid.why, .about-grid { grid-template-columns: 1fr; gap: 24px; }
-  .erin { max-width: 240px; }
-  .russian-photo { justify-self: center; max-width: 240px; }
-  .step-actions { justify-content: center; }
-  .btn { width: 100%; max-width: 360px; }
-  .service-card { aspect-ratio: auto; min-height: 0; border-radius: 24px; }
-  .service-card .svc-bg { position: static; display: block; height: 170px; }
-  .service-card .svc-body { position: static; padding: 16px 18px 20px; }
-  .svc-desc, .svc-meta { font-size: 16px; }
-  .small-card { flex-basis: 100%; }
-  .tier, .tier:nth-child(even) { grid-template-columns: 1fr; gap: 10px; }
-  .tier:nth-child(even) .tier-text { order: 0; }
-  .tier-desc { font-size: 17px; }
-  .policy-text { padding-left: 0; font-size: 17px; }
-  .form-grid { grid-template-columns: 1fr; }
-  .calendar-card { border-radius: 28px; padding: 8px; }
-  .cal-grid { padding: 6px 4px; gap: 2px; }
-  .cal-day { font-size: 16px; }
-  .slots { grid-template-columns: 1fr; }
-  .confirm-card { padding: 20px 16px 24px; }
-  .summary { font-size: 16px; padding: 0; }
-  .summary-total { font-size: 18px; padding: 12px 0 0; }
-  .pay-tab { padding: 8px 12px; font-size: 14px; }
-  .upload-btn { padding: 13px 16px; font-size: 14px; }
-}
+/* The client wants the Canva (desktop) layout on every screen: no phone layout.
+   Phones show the same page zoomed out (see the viewport tag in index.html). */
+body { min-width: 1040px; }
 
 /* ---------- preview mode (?preview) ---------- */
 .preview-bar {
