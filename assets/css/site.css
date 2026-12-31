@@ -404,6 +404,11 @@ p { margin: 0 0 14px; }
 /* The client wants the Canva (desktop) layout on every screen: no phone layout.
    Phones show the same page zoomed out (see the viewport tag in index.html). */
 body { min-width: 1040px; }
+/* On a phone the zoomed-out page is "taller" than its content, which left an
+   empty strip at the bottom. Each step now stretches to fill the screen, so its
+   background carries on and the footer sits at the bottom. Nothing is shrunk. */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > .step { flex: 1 0 auto; }
 
 /* ---------- preview mode (?preview) ---------- */
 .preview-bar {
