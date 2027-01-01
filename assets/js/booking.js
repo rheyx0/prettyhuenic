@@ -171,9 +171,9 @@
     C.services.forEach((s) => {
       const card = document.createElement('article');
       const on = state.service === s.id;
-      card.className = 'service-card choosable' + (on ? ' selected' : '') + (s.imgTop ? ' has-top' : '');
+      card.className = 'service-card choosable' + (on ? ' selected' : '');
+      if (s.aspect) { card.style.aspectRatio = s.aspect; card.classList.add('canva-card'); }
       card.innerHTML = `<img class="svc-bg" src="${s.img}" alt="">
-        ${s.imgTop ? `<img class="svc-top" src="${s.imgTop}" alt="">` : ''}
         ${s.badge ? `<span class="svc-badge">${PH.escape(s.badge)}</span>` : ''}
         <span class="check" aria-hidden="true">✓</span>
         <div class="svc-body">

@@ -21,7 +21,6 @@ window.PH_CONFIG = {
       price: 550,
       duration: 'Approx. 1 hour',
       img: 'assets/img/svc-card-russian.webp',
-      imgTop: 'assets/img/svc-card-russian-top.webp', // scissors tips rising above the card, as in Canva
       desc: 'A detailed cuticle-cleaning technique for a flawless, clean, and precise nail finish. No polish & design included.',
     },
     {
@@ -39,7 +38,8 @@ window.PH_CONFIG = {
       price: 900,
       priceMax: 1100,
       duration: 'Approx. 2-3 hours',
-      img: 'assets/img/svc-card-overlay.webp',
+      img: 'assets/img/svc-card-overlay-lamp.webp',
+      aspect: '1766 / 591', // Canva card shape
       desc: 'Strengthens natural nails while fixing broken, uneven, or shorter nails using hard gel. Helps create a more even nail length and shape.',
     },
     {
@@ -47,7 +47,8 @@ window.PH_CONFIG = {
       label: 'Hard Gel Extensions using Dual Form',
       price: 1100,
       duration: 'Approx. 2-3 hours',
-      img: 'assets/img/svc-card-hardgel.webp',
+      img: 'assets/img/svc-card-dualform.webp',
+      aspect: '1766 / 586', // Canva card shape
       desc: 'Adds length and structure to your natural nails using hard gel and dual forms. Helps create strong, and evenly shaped extensions with a smooth, more natural-looking finish.',
     },
     {
@@ -63,7 +64,7 @@ window.PH_CONFIG = {
       label: 'Removal + Russian Manicure',
       price: 750,
       duration: 'Approx. 40 mins',
-      img: 'assets/img/svc-card-removal.webp',
+      img: 'assets/img/svc-card-overlay.webp',
       desc: 'Safe removal of existing nail enhancement. Only available for sets originally done by us.',
     },
     {
@@ -71,7 +72,7 @@ window.PH_CONFIG = {
       label: 'Foreign Removal + Russian Manicure',
       price: 850,
       duration: 'Approx. 40 mins',
-      img: 'assets/img/svc-card-removal.webp',
+      img: 'assets/img/svc-card-hardgel.webp',
       desc: 'Safe removal of existing nail enhancement from other salon. Available upon assessment of the existing product.',
     },
   ],

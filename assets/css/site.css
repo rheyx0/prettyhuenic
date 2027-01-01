@@ -190,13 +190,9 @@ p { margin: 0 0 14px; }
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: left center;
 }
-/* A picture that rises above its card (the Russian Manicure scissors, as in Canva). */
-.service-card.has-top { overflow: visible; min-width: 0; margin-top: 7.5%; }
-.service-card.has-top .svc-bg { border-radius: 30px; }
-.service-card .svc-top {
-  position: absolute; left: 0; bottom: 100%; width: 38.631%; height: auto;
-  pointer-events: none;
-}
+/* Cards copied straight from the client's Canva keep its rounder corners. */
+.service-card.canva-card { border-radius: 42px; }
+.service-card.canva-card .svc-body { left: 46%; }
 .service-card .svc-body {
   position: absolute; top: 0; bottom: 0; left: 40%; right: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
