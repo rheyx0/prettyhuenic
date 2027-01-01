@@ -54,7 +54,7 @@ window.PH_CONFIG = {
       label: 'Hard Gel Fill In',
       price: 800,
       duration: 'Approx. 2 hours',
-      img: 'assets/img/svc-card-hardgel.webp', // placeholder picture until she has her own
+      img: 'assets/img/svc-card-fillin.webp',
       desc: 'Maintenance and refill for grown-out gel. Only available for sets originally done by us and are still in good condition.',
     },
     {
@@ -62,7 +62,7 @@ window.PH_CONFIG = {
       label: 'Removal + Russian Manicure',
       price: 750,
       duration: 'Approx. 40 mins',
-      img: 'assets/img/svc-card-softgel.webp', // placeholder picture
+      img: 'assets/img/svc-card-removal.webp',
       desc: 'Safe removal of existing nail enhancement. Only available for sets originally done by us.',
     },
     {
@@ -70,7 +70,7 @@ window.PH_CONFIG = {
       label: 'Foreign Removal + Russian Manicure',
       price: 850,
       duration: 'Approx. 40 mins',
-      img: 'assets/img/svc-card-overlay.webp', // placeholder picture
+      img: 'assets/img/svc-card-removal.webp',
       desc: 'Safe removal of existing nail enhancement from other salon. Available upon assessment of the existing product.',
     },
   ],
