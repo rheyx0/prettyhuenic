@@ -21,6 +21,7 @@ window.PH_CONFIG = {
       price: 550,
       duration: 'Approx. 1 hour',
       img: 'assets/img/svc-card-russian.webp',
+      imgTop: 'assets/img/svc-card-russian-top.webp', // scissors tips rising above the card, as in Canva
       desc: 'A detailed cuticle-cleaning technique for a flawless, clean, and precise nail finish. No polish & design included.',
     },
     {
