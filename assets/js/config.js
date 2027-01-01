@@ -38,7 +38,7 @@ window.PH_CONFIG = {
       price: 900,
       priceMax: 1100,
       duration: 'Approx. 2-3 hours',
-      img: 'assets/img/svc-card-overlay-lamp2.webp',
+      img: 'assets/img/svc-card-overlay-lamp3.webp',
       aspect: '1766 / 591', // Canva card shape
       desc: 'Strengthens natural nails while fixing broken, uneven, or shorter nails using hard gel. Helps create a more even nail length and shape.',
     },
