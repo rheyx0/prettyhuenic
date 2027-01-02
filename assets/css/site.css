@@ -158,8 +158,8 @@ p { margin: 0 0 14px; }
 .russian { padding-top: 64px; padding-bottom: 24px; }
 .russian-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: start; text-align: justify; }
 
-/* Erin's cut-out photo: transparent around the thumb, so no box or shadow. */
-.russian-photo { width: 100%; max-width: 300px; height: auto; justify-self: end; filter: drop-shadow(0 10px 14px rgba(60,40,30,.16)); }
+/* Erin's thumb, cut out of its photo: only the hand shows, no box. */
+.russian-photo { width: 100%; max-width: 360px; height: auto; justify-self: end; align-self: center; filter: drop-shadow(0 12px 16px rgba(60,40,30,.14)); }
 .russian-grid.why { grid-template-columns: 1fr 1.6fr; margin-top: 44px; align-items: center; }
 .bullets { margin: 0 0 16px; padding-left: 20px; text-align: left; }
 .bullets li { margin-bottom: 2px; }
