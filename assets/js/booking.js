@@ -171,7 +171,7 @@
     C.services.forEach((s) => {
       const card = document.createElement('article');
       const on = state.service === s.id;
-      card.className = 'service-card choosable' + (s.badge ? ' has-badge' : '') + (on ? ' selected' : '');
+      card.className = `service-card choosable svc-${s.id}` + (s.badge ? ' has-badge' : '') + (on ? ' selected' : '');
       if (s.aspect) { card.style.aspectRatio = s.aspect; card.classList.add('canva-card'); }
       card.innerHTML = `<img class="svc-bg" src="${s.img}" alt="">
         ${s.badge ? `<span class="svc-badge">${PH.escape(s.badge).replace(' ', '<br>')}</span>` : ''}
@@ -232,7 +232,7 @@
           <button class="svc-book" type="button">${on ? 'Added ✓' : 'Add'}</button>
         </div>`;
       const toggle = () => {
-        state.addons = on ? state.addons.filter((id) => id !== a.id) : [...state.addons, a.id];
+        state.addons = on ? [] : [a.id]; // only one add-on at a time
         save();
         renderAddon();
       };

@@ -239,6 +239,8 @@ p { margin: 0 0 14px; }
   font: italic 400 15px/1.15 var(--body); letter-spacing: .01em;
   pointer-events: none;
 }
+/* Fill In's picture (jars) is wider, so its text starts further right. */
+.svc-fillin .svc-body { left: 49%; padding-left: 12px; }
 .service-card.has-badge .check { right: 104px; }
 /* Add-on page: long boxes, one per row (text on the left, price and Add on the right). */
 #addonList { flex-direction: column; align-items: stretch; }

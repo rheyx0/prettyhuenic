@@ -38,7 +38,7 @@ window.PH_CONFIG = {
       price: 900,
       priceMax: 1100,
       duration: 'Approx. 2-3 hours',
-      img: 'assets/img/svc-card-overlay-lamp3.webp',
+      img: 'assets/img/svc-card-overlay.webp',
       aspect: '1766 / 591', // Canva card shape
       desc: 'Strengthens natural nails while fixing broken, uneven, or shorter nails using hard gel. Helps create a more even nail length and shape.',
     },
@@ -47,7 +47,7 @@ window.PH_CONFIG = {
       label: 'Hard Gel Extensions using Dual Form',
       price: 1100,
       duration: 'Approx. 2-3 hours',
-      img: 'assets/img/svc-card-dualform.webp',
+      img: 'assets/img/svc-card-hardgel.webp',
       aspect: '1766 / 586', // Canva card shape
       desc: 'Adds length and structure to your natural nails using hard gel and dual forms. Helps create strong, and evenly shaped extensions with a smooth, more natural-looking finish.',
     },
@@ -56,7 +56,7 @@ window.PH_CONFIG = {
       label: 'Hard Gel Fill In',
       price: 800,
       duration: 'Approx. 2 hours',
-      img: 'assets/img/svc-card-fillin.webp',
+      img: 'assets/img/svc-card-dualform.webp',
       desc: 'Maintenance and refill for grown-out gel. Only available for sets originally done by us and are still in good condition.',
     },
     {
@@ -64,7 +64,7 @@ window.PH_CONFIG = {
       label: 'Removal + Russian Manicure',
       price: 750,
       duration: 'Approx. 40 mins',
-      img: 'assets/img/svc-card-overlay.webp',
+      img: 'assets/img/svc-card-overlay-lamp3.webp',
       desc: 'Safe removal of existing nail enhancement. Only available for sets originally done by us.',
     },
     {
@@ -72,12 +72,12 @@ window.PH_CONFIG = {
       label: 'Foreign Removal + Russian Manicure',
       price: 850,
       duration: 'Approx. 40 mins',
-      img: 'assets/img/svc-card-hardgel.webp',
+      img: 'assets/img/svc-card-overlay-lamp3.webp',
       desc: 'Safe removal of existing nail enhancement from other salon. Available upon assessment of the existing product.',
     },
   ],
 
-  // Add-ons: their own page after Services. Any number can be picked.
+  // Add-ons: their own page after Services. Only ONE can be picked.
   addons: [
     { id: 'removal', label: 'Removal', priceMin: 200, priceMax: 200, duration: 'Approx. 20 mins', desc: 'Safe removal of existing nail enhancement. Only available for sets originally done by us.' },
     { id: 'foreign', label: 'Foreign Removal', priceMin: 300, priceMax: 300, duration: 'Approx. 20 mins', desc: 'Safe removal of existing nail enhancement from other salon. Available upon assessment of the existing product.' },
