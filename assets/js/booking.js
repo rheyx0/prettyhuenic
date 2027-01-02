@@ -171,10 +171,10 @@
     C.services.forEach((s) => {
       const card = document.createElement('article');
       const on = state.service === s.id;
-      card.className = 'service-card choosable' + (on ? ' selected' : '');
+      card.className = 'service-card choosable' + (s.badge ? ' has-badge' : '') + (on ? ' selected' : '');
       if (s.aspect) { card.style.aspectRatio = s.aspect; card.classList.add('canva-card'); }
       card.innerHTML = `<img class="svc-bg" src="${s.img}" alt="">
-        ${s.badge ? `<span class="svc-badge">${PH.escape(s.badge)}</span>` : ''}
+        ${s.badge ? `<span class="svc-badge">${PH.escape(s.badge).replace(' ', '<br>')}</span>` : ''}
         <span class="check" aria-hidden="true">✓</span>
         <div class="svc-body">
           <h3 class="svc-name">${PH.escape(s.label)}</h3>

@@ -183,11 +183,12 @@ p { margin: 0 0 14px; }
 .service-card {
   display: block; cursor: pointer;
   aspect-ratio: 883 / 240; min-height: 210px;
-  border-radius: 30px; overflow: hidden;
+  border-radius: 30px; overflow: visible;
   background: #efebe6; box-shadow: var(--shadow);
 }
 .service-card .svc-bg {
   position: absolute; inset: 0; width: 100%; height: 100%;
+  border-radius: inherit;
   object-fit: cover; object-position: left center;
 }
 /* Cards copied straight from the client's Canva keep its rounder corners. */
@@ -227,12 +228,17 @@ p { margin: 0 0 14px; }
 .small-card .svc-desc { font-size: 15px; flex: 1; }
 .small-card .svc-meta { font-size: 15px; margin: 14px 0 10px; }
 .small-card .svc-book { min-width: 120px; }
+/* "Studio Favorite": the brown starburst seal from the Canva, on the card's top-right corner. */
 .svc-badge {
-  position: absolute; top: 14px; right: 18px; z-index: 2;
-  padding: 6px 12px; border-radius: 999px;
-  background: var(--brown); color: #fff; font: italic 400 13px/1.2 var(--body);
+  position: absolute; top: -20px; right: -6px; z-index: 3;
+  width: 96px; height: 96px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: var(--brown); color: #fff;
+  clip-path: polygon(50.0% 0.0%, 55.5% 8.4%, 62.9% 1.7%, 66.1% 11.2%, 75.0% 6.7%, 75.6% 16.7%, 85.4% 14.6%, 83.3% 24.4%, 93.3% 25.0%, 88.8% 33.9%, 98.3% 37.1%, 91.6% 44.5%, 100.0% 50.0%, 91.6% 55.5%, 98.3% 62.9%, 88.8% 66.1%, 93.3% 75.0%, 83.3% 75.6%, 85.4% 85.4%, 75.6% 83.3%, 75.0% 93.3%, 66.1% 88.8%, 62.9% 98.3%, 55.5% 91.6%, 50.0% 100.0%, 44.5% 91.6%, 37.1% 98.3%, 33.9% 88.8%, 25.0% 93.3%, 24.4% 83.3%, 14.6% 85.4%, 16.7% 75.6%, 6.7% 75.0%, 11.2% 66.1%, 1.7% 62.9%, 8.4% 55.5%, 0.0% 50.0%, 8.4% 44.5%, 1.7% 37.1%, 11.2% 33.9%, 6.7% 25.0%, 16.7% 24.4%, 14.6% 14.6%, 24.4% 16.7%, 25.0% 6.7%, 33.9% 11.2%, 37.1% 1.7%, 44.5% 8.4%);
+  font: italic 400 15px/1.15 var(--body); letter-spacing: .01em;
+  pointer-events: none;
 }
-.service-card.selected .svc-badge { right: 56px; }
+.service-card.has-badge .check { right: 104px; }
 /* Add-on page: long boxes, one per row (text on the left, price and Add on the right). */
 #addonList { flex-direction: column; align-items: stretch; }
 #addonList .addon-card {
